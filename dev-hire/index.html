@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <title>Dev-for-Hire — LLE.A</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--accent:#f97316;--accent-dark:#ea580c;--accent-light:#fb923c;--accent-glow:rgba(249,115,22,0.15);--bg:#06060a;--bg-alt:#0a0a12;--bg-card:rgba(255,255,255,0.02);--text:#e0e0e8;--text-sub:#6b7280;--border:rgba(255,255,255,0.06);--border-hover:rgba(249,115,22,0.3);--badge-bg:rgba(249,115,22,0.15);--toggle-bg:rgba(255,255,255,0.06);--input-bg:rgba(255,255,255,0.03);transition:background .3s,color .3s,border-color .3s}
+[data-theme="light"]{--bg:#f8fafc;--bg-alt:#f1f5f9;--bg-card:#fff;--text:#0f172a;--text-sub:#64748b;--border:rgba(0,0,0,0.08);--border-hover:rgba(249,115,22,0.4);--badge-bg:rgba(249,115,22,0.1);--toggle-bg:rgba(0,0,0,0.06);--input-bg:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}.container{max-width:720px;margin:0 auto;padding:60px 24px}
+.back{color:var(--text-sub);text-decoration:none;font-size:13px;display:inline-block;margin-bottom:28px;transition:color .2s}.back:hover{color:var(--accent)}h1{font-size:28px;font-weight:700;margin-bottom:6px}.sub{color:var(--text-sub);font-size:14px;margin-bottom:32px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:16px}.card h3{font-size:15px;font-weight:600;margin-bottom:16px}.card p{font-size:13px;color:var(--text-sub);line-height:1.6}
+label{display:block;font-size:12px;color:var(--text-sub);margin-bottom:6px;margin-top:16px}label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s;font-family:Inter,sans-serif}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}textarea{min-height:100px;resize:vertical}select{cursor:pointer}select option{background:var(--bg);color:var(--text)}
+.btn{padding:14px 28px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:10px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;width:100%;margin-top:16px;transition:opacity .2s}.btn:hover{opacity:.9}.btn:disabled{opacity:.4;cursor:not-allowed}
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:8px;z-index:100;align-items:center}
+.top-btn{width:38px;height:38px;border-radius:50%;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;backdrop-filter:blur(8px)}.top-btn:hover{border-color:var(--accent);transform:scale(1.05)}
+.lang-btn{width:auto;height:34px;padding:0 10px;border-radius:8px;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--text-sub);transition:all .2s;backdrop-filter:blur(8px)}.lang-btn:hover{border-color:var(--accent);color:var(--text)}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+.result-box{display:none;margin-top:16px;padding:16px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;font-size:13px}.result-box.show{display:block}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ex-card{padding:14px;border:1px solid var(--border);border-radius:8px;font-size:12px}.ex-card h4{font-size:13px;font-weight:600;margin-bottom:4px}.ex-card p{font-size:11px;margin:0}
+.note-box{background:rgba(249,115,22,0.06);border:1px solid var(--border-hover);border-radius:10px;padding:16px;font-size:12px;color:var(--text-sub);line-height:1.6;margin-bottom:20px}.note-box strong{color:var(--text)}
+@media(max-width:480px){.container{padding:40px 16px}.examples{grid-template-columns:1fr}.top-bar{top:12px;right:12px;gap:4px}.top-btn{width:32px;height:32px;font-size:14px}.lang-btn{height:30px;font-size:10px;padding:0 6px}}
+</style><script src="/js/global-wallet.js"></script></head><body>
+<div class="top-bar"><button class="wallet-btn-global" style="height:34px;padding:0 12px;border-radius:8px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;cursor:pointer;font-size:11px;font-weight:600;color:#fff;transition:opacity .2s;white-space:nowrap" onclick="window.LLE.wallet.connectWallet()">Connect Wallet</button><button class="lang-btn" id="langToggle" onclick="cycleLang()">EN</button>
+        <button class="top-btn" id="themeToggle" onclick="toggleTheme()">☀️</button></div>
+<div class="container">
+<a href="/" class="back">← LLE.A</a>
+<h1 data-i18n="hire_title">💻 Dev-for-Hire</h1>
+<p class="sub" data-i18n="hire_sub">Custom Solana & blockchain development. Smart contracts, bots, signal systems, integrations.</p>
+<div class="note-box"><strong data-i18n="hire_we_build">We build:</strong> <span data-i18n="hire_we_build_detail">Solana smart contracts (Rust/Anchor), trading bots, signal systems, Blinks/Actions, token tools, custom backends. Describe what you need, we quote within 24h.</span></div>
+<div class="card"><h3 data-i18n="hire_what_title">What We Can Do</h3>
+<div class="examples">
+<div class="ex-card"><h4>🤖 Trading Bots</h4><p data-i18n="hire_ex_bots">Signal engines, auto-trade, DCA</p></div>
+<div class="ex-card"><h4>📜 Smart Contracts</h4><p data-i18n="hire_ex_contracts">Custom Solana programs (Anchor)</p></div>
+<div class="ex-card"><h4>🚀 Token Deployment</h4><p data-i18n="hire_ex_token">Custom tokens, LP, locking</p></div>
+<div class="ex-card"><h4>⚡ Blinks/Actions</h4><p data-i18n="hire_ex_blinks">Custom Solana Actions</p></div>
+<div class="ex-card"><h4>📊 Signal Systems</h4><p data-i18n="hire_ex_signal">TA bots, alert systems</p></div>
+<div class="ex-card"><h4>🔧 Backend APIs</h4><p data-i18n="hire_ex_backend">Custom APIs, cron, pipelines</p></div></div></div>
+<div class="card"><h3 data-i18n="hire_quote_title">Request a Quote</h3>
+<label data-i18n="hire_name">Your Name (optional)</label><input id="name" />
+<label data-i18n="hire_contact">Contact (TG / email)</label><input id="contact" />
+<label data-i18n="hire_project_type">Project Type</label>
+<select id="projectType"><option value="">Select...</option><option value="trading_bot">Trading Bot / Signal</option><option value="smart_contract">Smart Contract</option><option value="token_deploy">Token Deployment</option><option value="blinks">Blinks/Actions</option><option value="backend">Backend/API</option><option value="other">Other</option></select>
+<label data-i18n="hire_description">Describe Your Project</label><textarea id="description" placeholder="What, timeline, tech requirements..."></textarea>
+<label data-i18n="hire_budget">Budget (SOL, optional)</label><input id="budget" type="number" />
+<button class="btn" id="quoteBtn" data-i18n="hire_btn">Send Quote Request 📨</button>
+<div class="result-box" id="quoteResult"></div></div></div>
+<script>
+const LANGUAGES={en:'EN',zh_hk:'繁',zh_cn:'简'};
+const TRANS={
+en:{hire_title:'💻 Dev-for-Hire',hire_sub:'Custom Solana & blockchain development. Smart contracts, bots, signal systems, integrations.',hire_we_build:'We build:',hire_we_build_detail:'Solana smart contracts, trading bots, signal systems, Blinks/Actions, token tools, custom backends. Quote within 24h.',hire_what_title:'What We Can Do',hire_ex_bots:'Signal engines, auto-trade, DCA',hire_ex_contracts:'Custom Solana programs (Anchor)',hire_ex_token:'Custom tokens, LP, locking',hire_ex_blinks:'Custom Solana Actions',hire_ex_signal:'TA bots, alert systems',hire_ex_backend:'Custom APIs, cron, pipelines',hire_quote_title:'Request a Quote',hire_name:'Your Name (optional)',hire_contact:'Contact (TG / email)',hire_project_type:'Project Type',hire_description:'Describe Your Project',hire_budget:'Budget (SOL, optional)',hire_btn:'Send Quote Request 📨'},
+zh_hk:{hire_title:'💻 接案開發',hire_sub:'自訂 Solana 及區塊鏈開發。智能合約、Bot、訊號系統、整合。',hire_we_build:'我哋做：',hire_we_build_detail:'Solana 智能合約 (Rust/Anchor)、交易Bot、訊號系統、Blinks/Actions、Token工具、自訂後端。24小時內報價。',hire_what_title:'我哋做啲咩',hire_ex_bots:'訊號引擎、自動交易、DCA',hire_ex_contracts:'自訂 Solana 智能合約',hire_ex_token:'自訂Token、LP、鎖倉',hire_ex_blinks:'自訂 Solana Actions',hire_ex_signal:'技術分析Bot、警報系統',hire_ex_backend:'自訂API、Cron Job',hire_quote_title:'索取報價',hire_name:'你嘅名 (可選)',hire_contact:'聯絡 (TG / 電郵)',hire_project_type:'項目類型',hire_description:'描述你嘅項目',hire_budget:'預算 (SOL，可選)',hire_btn:'送出報價 📨'},
+zh_cn:{hire_title:'💻 接案开发',hire_sub:'自定义 Solana 及区块链开发。智能合约、Bot、信号系统、集成。',hire_we_build:'我们做：',hire_we_build_detail:'Solana 智能合约 (Rust/Anchor)、交易Bot、信号系统、Blinks/Actions、Token工具、自定义后端。24小时内报价。',hire_what_title:'我们做什么',hire_ex_bots:'信号引擎、自动交易、DCA',hire_ex_contracts:'自定义 Solana 智能合约',hire_ex_token:'自定义Token、LP、锁仓',hire_ex_blinks:'自定义 Solana Actions',hire_ex_signal:'技术分析Bot、警报系统',hire_ex_backend:'自定义API、Cron Job',hire_quote_title:'索取报价',hire_name:'你的名字 (可选)',hire_contact:'联系方式 (TG / 邮箱)',hire_project_type:'项目类型',hire_description:'描述你的项目',hire_budget:'预算 (SOL，可选)',hire_btn:'发送报价请求 📨'}
+};
+let currentLang='en';
+function applyLang(lang){currentLang=lang;const t=TRANS[lang]||TRANS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(t[k])el.innerHTML=t[k]});document.getElementById('langToggle').textContent=LANGUAGES[lang];try{localStorage.setItem('lleea-lang',lang)}catch(e){}}
+function cycleLang(){const langs=['en','zh_hk','zh_cn'];applyLang(langs[(langs.indexOf(currentLang)+1)%langs.length])}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';try{localStorage.setItem('lleea-theme',n)}catch(e){}}
+try{const s=localStorage.getItem('lleea-lang');if(s&&TRANS[s])applyLang(s)}catch(e){}
+try{const s=localStorage.getItem('lleea-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'☀️':'🌙'}}catch(e){}
+
+document.getElementById('quoteBtn').addEventListener('click',async()=>{const n=document.getElementById('name').value.trim(),c=document.getElementById('contact').value.trim(),p=document.getElementById('projectType').value,d=document.getElementById('description').value.trim(),b=parseFloat(document.getElementById('budget').value)||0;const btn=document.getElementById('quoteBtn');if(!p||!d){alert('Project type & description required');return}
+btn.disabled=true;btn.innerHTML='<span class="loader"></span>'
+try{const r=await fetch('/api/dev-hire/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,contact:c,project_type:p,description:d,budget_sol:b})});const j=await r.json()
+document.getElementById('quoteResult').innerHTML='✅ Sent!<br>Quote ID: <strong>'+j.quote_id+'</strong><br><span style="font-size:12px;color:var(--text-sub);">'+j.message+'</span>';document.getElementById('quoteResult').classList.add('show')}catch(e){alert('Error: '+e.message)}finally{btn.disabled=false;btn.innerHTML='Send Quote Request 📨'}})
+</script></body></html>

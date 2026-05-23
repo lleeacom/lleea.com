@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <title>PayFi — LLE.A</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--accent:#f97316;--accent-dark:#ea580c;--accent-light:#fb923c;--accent-glow:rgba(249,115,22,0.15);--bg:#06060a;--bg-alt:#0a0a12;--bg-card:rgba(255,255,255,0.02);--text:#e0e0e8;--text-sub:#6b7280;--border:rgba(255,255,255,0.06);--border-hover:rgba(249,115,22,0.3);--badge-bg:rgba(249,115,22,0.15);--toggle-bg:rgba(255,255,255,0.06);--input-bg:rgba(255,255,255,0.03);transition:background .3s,color .3s,border-color .3s}
+[data-theme="light"]{--bg:#f8fafc;--bg-alt:#f1f5f9;--bg-card:#fff;--text:#0f172a;--text-sub:#64748b;--border:rgba(0,0,0,0.08);--border-hover:rgba(249,115,22,0.4);--badge-bg:rgba(249,115,22,0.1);--toggle-bg:rgba(0,0,0,0.06);--input-bg:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}.container{max-width:720px;margin:0 auto;padding:60px 24px}.back{color:var(--text-sub);text-decoration:none;font-size:13px;display:inline-block;margin-bottom:28px}.back:hover{color:var(--accent)}h1{font-size:28px;font-weight:700;margin-bottom:6px}.sub{color:var(--text-sub);font-size:14px;margin-bottom:32px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:16px}.card h3{font-size:15px;font-weight:600;margin-bottom:16px}
+label{display:block;font-size:12px;color:var(--text-sub);margin-bottom:6px;margin-top:16px}label:first-child{margin-top:0}
+input,select{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}select{cursor:pointer}select option{background:var(--bg);color:var(--text)}
+.btn{padding:14px 28px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:10px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;width:100%;margin-top:16px;transition:opacity .2s}.btn:hover{opacity:.9}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.tabs{display:flex;gap:8px;margin-bottom:20px}.tab{padding:10px 18px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}.tab:hover{border-color:var(--border-hover)}.tab.active{border-color:var(--accent);background:var(--badge-bg);color:var(--accent)}
+.tab-content{display:none}.tab-content.show{display:block}
+.output-box{display:none;margin-top:16px;padding:14px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;font-size:13px}.output-box.show{display:block}
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:8px;z-index:100;align-items:center}
+.top-btn{width:38px;height:38px;border-radius:50%;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;backdrop-filter:blur(8px)}.top-btn:hover{border-color:var(--accent);transform:scale(1.05)}
+.lang-btn{width:auto;height:34px;padding:0 10px;border-radius:8px;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--text-sub);transition:all .2s;backdrop-filter:blur(8px)}.lang-btn:hover{border-color:var(--accent);color:var(--text)}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+.sub-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}.sub-item:last-child{border-bottom:none}.sub-name{font-weight:500;font-size:13px}.sub-meta{font-size:11px;color:var(--text-sub)}.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}.badge.green{background:rgba(34,197,94,0.15);color:#22c55e}.badge.red{background:rgba(239,68,68,0.15);color:#ef4444}.rate-hint{font-size:11px;color:var(--text-sub);margin-top:4px}
+@media(max-width:480px){.container{padding:40px 16px}.top-bar{top:12px;right:12px;gap:4px}.top-btn{width:32px;height:32px;font-size:14px}.lang-btn{height:30px;font-size:10px;padding:0 6px}}
+</style><script src="/js/global-wallet.js"></script></head><body>
+<div class="top-bar"><button class="wallet-btn-global" style="height:34px;padding:0 12px;border-radius:8px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;cursor:pointer;font-size:11px;font-weight:600;color:#fff;transition:opacity .2s;white-space:nowrap" onclick="window.LLE.wallet.connectWallet()">Connect Wallet</button><button class="lang-btn" id="langToggle" onclick="cycleLang()">EN</button>
+        <button class="top-btn" id="themeToggle" onclick="toggleTheme()">☀️</button></div>
+<div class="container">
+<a href="/" class="back">← LLE.A</a>
+<h1 data-i18n="payfi_title">💸 PayFi</h1>
+<p class="sub" data-i18n="payfi_sub">Solana-native automated payments — subscriptions, streaming, and payroll. No intermediaries.</p>
+<div class="tabs">
+<div class="tab active" onclick="switchTab('subscription')" data-i18n="payfi_tab_sub">📅 Subscriptions</div>
+<div class="tab" onclick="switchTab('stream')" data-i18n="payfi_tab_stream">🌊 Stream Payments</div>
+<div class="tab" onclick="switchTab('dashboard')" data-i18n="payfi_tab_dash">📊 Dashboard</div></div>
+<div class="tab-content show" id="tab-subscription">
+<div class="card">
+<h3 data-i18n="payfi_create_sub">Create Subscription</h3>
+<label data-i18n="payfi_name">Name</label><input id="subName" />
+<label data-i18n="payfi_recipient">Recipient Wallet</label><input id="subRecipient" />
+<label data-i18n="payfi_amount">Amount (SOL)</label><input id="subAmount" value="0.1" />
+<label data-i18n="payfi_freq">Frequency</label><select id="subFrequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="yearly">Yearly</option></select>
+<button class="btn green" id="createSubBtn" data-i18n="payfi_create_btn">Create Subscription ✅</button>
+<div class="output-box" id="subResult"></div></div></div>
+<div class="tab-content" id="tab-stream">
+<div class="card">
+<h3 data-i18n="payfi_stream_title">Create Stream Payment</h3>
+<p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;" data-i18n="payfi_stream_desc">Pay per-second, in real-time. Like Superfluid on Solana.</p>
+<label data-i18n="payfi_recipient">Recipient Wallet</label><input id="streamRecipient" />
+<label data-i18n="payfi_rate">Rate (SOL per second)</label><input id="streamRate" value="0.000001" />
+<div class="rate-hint" id="streamRateHint">0.0036 SOL/hour · 0.0864 SOL/day</div>
+<label>Token</label><select id="streamToken"><option value="SOL">SOL</option><option value="USDC">USDC</option></select>
+<button class="btn" id="createStreamBtn" data-i18n="payfi_stream_btn">Create Stream 🌊</button>
+<div class="output-box" id="streamResult"></div></div></div>
+<div class="tab-content" id="tab-dashboard">
+<div class="card"><h3 data-i18n="payfi_active">Active Subscriptions</h3><div id="subsList"><div style="color:var(--text-sub);font-size:13px;" data-i18n="payfi_no_subs">No subscriptions yet.</div></div></div>
+<div class="card"><h3 data-i18n="payfi_stats">Stats</h3><div id="statsContent"><div style="color:var(--text-sub);font-size:13px;">Loading...</div></div></div></div></div>
+<script>
+const LANGUAGES={en:'EN',zh_hk:'繁',zh_cn:'简'};
+const TRANS={
+en:{payfi_title:'💸 PayFi',payfi_sub:'Solana-native automated payments — subscriptions, streaming, and payroll.',payfi_tab_sub:'📅 Subscriptions',payfi_tab_stream:'🌊 Stream Payments',payfi_tab_dash:'📊 Dashboard',payfi_create_sub:'Create Subscription',payfi_name:'Name',payfi_recipient:'Recipient Wallet',payfi_amount:'Amount (SOL)',payfi_freq:'Frequency',payfi_create_btn:'Create Subscription ✅',payfi_stream_title:'Create Stream Payment',payfi_stream_desc:'Pay per-second, in real-time. Like Superfluid on Solana.',payfi_rate:'Rate (SOL per second)',payfi_stream_btn:'Create Stream 🌊',payfi_active:'Active Subscriptions',payfi_no_subs:'No subscriptions yet.',payfi_stats:'Stats'},
+zh_hk:{payfi_title:'💸 PayFi',payfi_sub:'Solana 原生自動付款 — 訂閱、串流支付、出糧。無需中介。',payfi_tab_sub:'📅 訂閱',payfi_tab_stream:'🌊 串流支付',payfi_tab_dash:'📊 儀表板',payfi_create_sub:'建立訂閱',payfi_name:'名稱',payfi_recipient:'收款錢包',payfi_amount:'金額 (SOL)',payfi_freq:'頻率',payfi_create_btn:'建立訂閱 ✅',payfi_stream_title:'建立串流支付',payfi_stream_desc:'每秒即時支付。類似 Solana 版 Superfluid。',payfi_rate:'每秒費率 (SOL)',payfi_stream_btn:'建立串流 🌊',payfi_active:'活躍訂閱',payfi_no_subs:'未有訂閱',payfi_stats:'統計'},
+zh_cn:{payfi_title:'💸 PayFi',payfi_sub:'Solana 原生自动付款 — 订阅、流支付、发工资。无需中介。',payfi_tab_sub:'📅 订阅',payfi_tab_stream:'🌊 流支付',payfi_tab_dash:'📊 仪表板',payfi_create_sub:'创建订阅',payfi_name:'名称',payfi_recipient:'收款钱包',payfi_amount:'金额 (SOL)',payfi_freq:'频率',payfi_create_btn:'创建订阅 ✅',payfi_stream_title:'创建流支付',payfi_stream_desc:'每秒实时支付。类似 Solana 版 Superfluid。',payfi_rate:'每秒费率 (SOL)',payfi_stream_btn:'创建流 🌊',payfi_active:'活跃订阅',payfi_no_subs:'暂无订阅',payfi_stats:'统计'}
+};
+let currentLang='en';
+function applyLang(lang){currentLang=lang;const t=TRANS[lang]||TRANS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(t[k])el.innerHTML=t[k]});document.getElementById('langToggle').textContent=LANGUAGES[lang];try{localStorage.setItem('lleea-lang',lang)}catch(e){}}
+function cycleLang(){const langs=['en','zh_hk','zh_cn'];applyLang(langs[(langs.indexOf(currentLang)+1)%langs.length])}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';try{localStorage.setItem('lleea-theme',n)}catch(e){}}
+try{const s=localStorage.getItem('lleea-lang');if(s&&TRANS[s])applyLang(s)}catch(e){}
+try{const s=localStorage.getItem('lleea-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'☀️':'🌙'}}catch(e){}
+
+function switchTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('show'));document.querySelector('.tab[onclick*="'+t+'"]').classList.add('active');document.getElementById('tab-'+t).classList.add('show');if(t==='dashboard')loadDashboard()}
+document.getElementById('streamRate').addEventListener('input',function(){const r=parseFloat(this.value)||0;document.getElementById('streamRateHint').textContent=r*3600+' SOL/hour · '+r*86400+' SOL/day'})
+document.getElementById('createSubBtn').addEventListener('click',async()=>{const n=document.getElementById('subName').value.trim(),r=document.getElementById('subRecipient').value.trim(),a=parseFloat(document.getElementById('subAmount').value),f=document.getElementById('subFrequency').value;const b=document.getElementById('createSubBtn');if(!n||!r){alert('Name & recipient required');return}
+b.disabled=true;b.innerHTML='<span class="loader"></span>'
+try{const res=await fetch('/api/payfi/create-subscription',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,recipient:r,amount:a,frequency:f})});const d=await res.json()
+document.getElementById('subResult').innerHTML='✅ Subscription created!<br>ID: <strong>'+d.subscription_id+'</strong><br>'+d.details.amount_sol+' SOL '+d.details.frequency;document.getElementById('subResult').classList.add('show')}catch(e){alert('Error: '+e.message)}finally{b.disabled=false;b.innerHTML='Create Subscription ✅'}})
+document.getElementById('createStreamBtn').addEventListener('click',async()=>{const r=document.getElementById('streamRecipient').value.trim(),rate=parseFloat(document.getElementById('streamRate').value),tkn=document.getElementById('streamToken').value;const b=document.getElementById('createStreamBtn');if(!r){alert('Recipient required');return}
+b.disabled=true;b.innerHTML='<span class="loader"></span>'
+try{const res=await fetch('/api/payfi/create-stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({recipient:r,rate_per_second:rate,token:tkn})});const d=await res.json()
+document.getElementById('streamResult').innerHTML='🌊 Stream created!<br>ID: <strong>'+d.stream_id+'</strong><br>'+d.details.rate_per_hour+' '+tkn+'/hour';document.getElementById('streamResult').classList.add('show')}catch(e){alert('Error: '+e.message)}finally{b.disabled=false;b.innerHTML='Create Stream 🌊'}})
+async function loadDashboard(){try{const res=await fetch('/api/payfi/list');const d=await res.json();const s=document.getElementById('subsList'),sc=document.getElementById('statsContent');s.innerHTML=d.subscriptions&&d.subscriptions.length?d.subscriptions.map(x=>'<div class="sub-item"><div><div class="sub-name">'+x.name+'</div><div class="sub-meta">'+x.amount_sol+' SOL '+x.frequency+'</div></div><span class="badge '+(x.status==='active'?'green':'red')+'">'+x.status+'</span></div>').join(''):'<div style="color:var(--text-sub);font-size:13px;">No subs</div>';sc.innerHTML='Active: <strong>'+(d.total_active||0)+'</strong><br>Volume: <strong>'+(d.total_monthly_volume||0)+' SOL</strong>'}catch(e){}}
+</script></body></html>

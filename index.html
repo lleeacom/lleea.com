@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLEA — On-Chain Infrastructure</title>
+    <link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #f97316; --accent-dark: #ea580c;
+            --bg: #fafafa; --bg-alt: #f5f5f5; --bg-card: #ffffff;
+            --text: #171717; --text-sub: #737373; --text-light: #a3a3a3;
+            --border: #e5e5e5; --border-hover: #f97316;
+            --nav-bg: rgba(255,255,255,0.85);
+            --shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: background 0.3s, color 0.3s;
+        }
+        [data-theme="dark"] {
+            --bg: #09090b; --bg-alt: #18181b; --bg-card: #18181b;
+            --text: #fafafa; --text-sub: #71717a; --text-light: #52525b;
+            --border: #27272a; --border-hover: #f97316;
+            --nav-bg: rgba(9,9,11,0.85);
+            --shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+
+        /* ─── NAV ─── */
+        nav {
+            position:fixed; top:0; left:0; right:0; z-index:100;
+            background:var(--nav-bg); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+            border-bottom:1px solid var(--border); height:64px;
+        }
+        .nav-inner {
+            max-width:1200px; margin:0 auto; padding:0 24px;
+            display:flex; align-items:center; height:100%; gap:8px;
+        }
+        .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); margin-right:auto; }
+        .nav-logo img { height:32px; width:auto; display:block; }
+        .nav-logo span { font-size:16px; font-weight:700; letter-spacing:-0.3px; }
+        .nav-links { display:flex; gap:2px; }
+        .nav-links a {
+            padding:8px 14px; border-radius:8px; font-size:13px; font-weight:500;
+            color:var(--text-sub); text-decoration:none; transition:all 0.15s;
+            white-space:nowrap;
+        }
+        .nav-links a:hover { color:var(--text); background:var(--bg-alt); }
+        .nav-right { display:flex; align-items:center; gap:6px; margin-left:12px; }
+        .nav-btn {
+            height:34px; padding:0 16px; border-radius:8px; font-size:12px; font-weight:600;
+            border:1px solid var(--border); background:var(--bg-card); cursor:pointer;
+            color:var(--text); transition:all 0.15s;
+        }
+        .nav-btn:hover { border-color:var(--border-hover); }
+        .nav-btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+        .nav-btn.primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+        .lang-btn { height:30px; padding:0 8px; font-size:11px; }
+        .icon-btn { width:34px; padding:0; display:flex; align-items:center; justify-content:center; font-size:15px; }
+        .menu-toggle { display:none; width:34px; padding:0; font-size:18px; }
+
+        /* ─── HERO ─── */
+        .hero {
+            max-width:1200px; margin:0 auto; padding:140px 24px 80px;
+            display:flex; align-items:center; gap:60px;
+            position:relative;
+        }
+        .hero::before {
+            content:''; position:absolute; top:-60px; right:-100px;
+            width:500px; height:500px;
+            background:radial-gradient(circle,rgba(249,115,22,0.06) 0%,transparent 70%);
+            pointer-events:none; z-index:0;
+        }
+        .hero-text { flex:1; position:relative; z-index:1; }
+        .hero-text h1 {
+            font-size:clamp(36px,4vw,56px); font-weight:800; line-height:1.05;
+            letter-spacing:-0.5px; margin-bottom:20px;
+        }
+        .hero-text .sub {
+            font-size:16px; line-height:1.7; color:var(--text-sub);
+            margin-bottom:32px; max-width:480px;
+        }
+        .hero-actions { display:flex; gap:10px; flex-wrap:wrap; }
+        .hero-actions a {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:12px 24px; border-radius:10px; font-size:14px; font-weight:600;
+            text-decoration:none; transition:all 0.15s;
+        }
+        .hero-actions .btn-primary { background:var(--accent); color:#fff; }
+        .hero-actions .btn-primary:hover { background:var(--accent-dark); }
+        .hero-actions .btn-outline { border:1px solid var(--border); color:var(--text); }
+        .hero-actions .btn-outline:hover { border-color:var(--accent); }
+        .hero-img {
+            flex:0 0 420px; height:360px;
+            border-radius:16px;
+            display:flex; align-items:center; justify-content:center; overflow:hidden;
+            position:relative; z-index:1;
+            box-shadow:0 20px 60px rgba(0,0,0,0.1);
+        }
+        .hero-img img { width:100%; height:100%; object-fit:cover; }
+
+        /* ─── SECTIONS ─── */
+        .section {
+            max-width:1200px; margin:0 auto; padding:60px 24px;
+        }
+        .section-label {
+            font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px;
+            color:var(--accent); margin-bottom:8px;
+        }
+        .section h2 {
+            font-size:clamp(24px,2.5vw,36px); font-weight:700; letter-spacing:-0.3px;
+            margin-bottom:12px;
+        }
+        .section .desc {
+            color:var(--text-sub); font-size:15px; line-height:1.6; max-width:600px;
+            margin-bottom:40px;
+        }
+        .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+        .card {
+            padding:24px; border:1px solid var(--border); border-radius:12px;
+            background:var(--bg-card); transition:all 0.15s; text-decoration:none; color:inherit;
+            position:relative; overflow:hidden;
+        }
+        .card:hover { border-color:var(--border-hover); transform:translateY(-2px); }
+        .card-icon { font-size:28px; margin-bottom:14px; }
+        .card h3 { font-size:15px; font-weight:600; margin-bottom:6px; }
+        .card p { font-size:13px; color:var(--text-sub); line-height:1.5; }
+        .card .tag {
+            display:inline-block; font-size:10px; padding:2px 10px; border-radius:12px;
+            margin-top:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.3px;
+        }
+        .tag.live { background:rgba(249,115,22,0.12); color:var(--accent); }
+        .tag.free { background:rgba(99,102,241,0.1); color:#818cf8; }
+        .tag.paid { background:rgba(34,197,94,0.1); color:#22c55e; }
+
+        /* ─── HOW IT WORKS ─── */
+        .steps { display:flex; gap:20px; counter-reset:step; }
+        .step {
+            flex:1; padding:28px; border:1px solid var(--border); border-radius:12px;
+            background:var(--bg-card); position:relative;
+        }
+        .step::before {
+            counter-increment:step; content:counter(step);
+            position:absolute; top:-10px; left:-10px;
+            width:32px; height:32px; border-radius:50%;
+            background:var(--accent); color:#fff;
+            display:flex; align-items:center; justify-content:center;
+            font-size:13px; font-weight:700;
+        }
+        .step h3 { font-size:14px; font-weight:600; margin-bottom:6px; margin-top:4px; }
+        .step p { font-size:13px; color:var(--text-sub); line-height:1.5; }
+
+        /* ─── FOOTER ─── */
+        footer {
+            max-width:1200px; margin:0 auto; padding:40px 24px 60px;
+            border-top:1px solid var(--border); display:flex; justify-content:space-between;
+            flex-wrap:wrap; gap:20px;
+        }
+        footer .col h4 { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-sub); margin-bottom:12px; }
+        footer .col a { display:block; color:var(--text-light); text-decoration:none; font-size:13px; margin-bottom:8px; transition:color 0.15s; }
+        footer .col a:hover { color:var(--accent); }
+        footer .bottom { width:100%; text-align:center; color:var(--text-light); font-size:12px; padding-top:20px; border-top:1px solid var(--border); }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width:860px) {
+            .hero { flex-direction:column; padding-top:120px; gap:40px; }
+            .hero-img { flex:0 0 260px; height:260px; width:100%; }
+            .hero-text h1 { font-size:30px; }
+            .steps { flex-direction:column; }
+            .nav-links { display:none; }
+            .menu-toggle { display:flex; }
+            .nav-links.open { display:flex; position:fixed; top:64px; left:0; right:0;
+                background:var(--nav-bg); backdrop-filter:blur(12px);
+                flex-direction:column; padding:12px; border-bottom:1px solid var(--border); }
+        }
+        @media (max-width:480px) {
+            .hero { padding:100px 16px 40px; }
+            .section { padding:40px 16px; }
+            .cards { grid-template-columns:1fr; }
+            .nav-links a { padding:6px 10px; font-size:12px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+    <div class="nav-inner">
+        <a href="/" class="nav-logo">
+            <img src="/logo-token.png" alt="LLEA">
+            <span>LLEA</span>
+        </a>
+        <div class="nav-links" id="navLinks">
+            <a href="/rug-check/">Rug Check</a>
+            <a href="/blinks/">Blinks</a>
+            <a href="/airdrop/">Airdrop</a>
+            <a href="/token-launch/">Launch</a>
+            <a href="/token-extensions/">Extensions</a>
+            <a href="/payfi/">PayFi</a>
+            <a href="/lp-monitor/">Monitor</a>
+        </div>
+        <div class="nav-right">
+            <button class="nav-btn icon-btn" id="themeToggle" onclick="toggleTheme()">🌙</button>
+            <button class="nav-btn lang-btn" id="langToggle" onclick="cycleLang()">EN</button>
+            <button class="nav-btn primary" onclick="window.open('https://x.com/lleea_com','_blank')">𝕏 Follow</button>
+            <button class="nav-btn icon-btn menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+    <div class="hero">
+        <div class="hero-text">
+            <h1 data-i18n="hero_h1">On-Chain Infrastructure</h1>
+            <p class="sub" data-i18n="hero_sub">Solana-native tools and services. From token creation to custom development — we help you launch and manage on Solana.</p>
+            <div class="hero-actions">
+                <a href="/rug-check/" class="btn-primary">🔍 Try Rug Check</a>
+                <a href="/token-launch/" class="btn-outline">🚀 Launch a Token</a>
+            </div>
+        </div>
+        <div class="hero-img">
+            <img src="/images/hero-tech.jpg" alt="LLEA Infrastructure">
+        </div>
+    </div>
+
+<!-- ═══ SHOWCASE ═══ -->
+<div class="section" style="padding-bottom:20px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="border-radius:12px;overflow:hidden;height:200px;border:1px solid var(--border);">
+            <img src="/images/hero-blockchain.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Token Launch">
+        </div>
+        <div style="border-radius:12px;overflow:hidden;height:200px;border:1px solid var(--border);">
+            <img src="/images/hero-datacenter.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Infrastructure">
+        </div>
+    </div>
+</div>
+
+<!-- ═══ SERVICES ═══ -->
+<div class="section">
+    <div class="section-label" data-i18n="serv_label">Services</div>
+    <h2 data-i18n="serv_h2">Everything you need on Solana</h2>
+    <p class="desc" data-i18n="serv_desc">Free tools for quick checks. Paid services for serious launches. We do the work so you don't have to.</p>
+    <div class="cards">
+        <a href="/rug-check/" class="card">
+            <div class="card-icon">🔍</div>
+            <h3 data-i18n="card_rug_t">Rug Check <span class="tag live">Live</span></h3>
+            <p data-i18n="card_rug_d">Scan any token for red flags — holder concentration, supply, honeypot detection. Free 5x/day.</p>
+            <span class="tag free" data-i18n="card_rug_tag">5/day free</span>
+        </a>
+        <a href="/blinks/" class="card">
+            <div class="card-icon">⚡</div>
+            <h3 data-i18n="card_blink_t">Blinks Generator <span class="tag live">Live</span></h3>
+            <p data-i18n="card_blink_d">Create Solana Actions & Blinks in seconds. Embed anywhere. 3 free/day.</p>
+            <span class="tag free" data-i18n="card_blink_tag">3/day free</span>
+        </a>
+        <a href="/airdrop/" class="card">
+            <div class="card-icon">📦</div>
+            <h3>Airdrop Distributor <span class="tag live">Live</span></h3>
+            <p>Upload a wallet CSV — we batch-send your SPL token to everyone. From 0.05 SOL.</p>
+            <span class="tag paid">from 0.05 SOL</span>
+        </a>
+        <a href="/token-launch/" class="card">
+            <div class="card-icon">🚀</div>
+            <h3 data-i18n="card_launch_t">Token Launch Bundle <span class="tag live">Live</span></h3>
+            <p data-i18n="card_launch_d">We handle everything: create, add LP, lock, submit to DexScreener. 12-24h delivery.</p>
+            <span class="tag paid" data-i18n="card_launch_tag">from 0.5 SOL</span>
+        </a>
+        <a href="/token-extensions/" class="card">
+            <div class="card-icon">🛠️</div>
+            <h3 data-i18n="card_ext_t">Token Extensions <span class="tag live">Live</span></h3>
+            <p data-i18n="card_ext_d">Deploy tokens with confidential transfers, transfer hooks, timelocks. No-code setup.</p>
+            <span class="tag paid" data-i18n="card_ext_tag">from 0.05 SOL</span>
+        </a>
+        <a href="/payfi/" class="card">
+            <div class="card-icon">💸</div>
+            <h3 data-i18n="card_pay_t">PayFi <span class="tag live">Live</span></h3>
+            <p data-i18n="card_pay_d">Automated payments — subscriptions, streaming, payroll on Solana.</p>
+            <span class="tag paid" data-i18n="card_pay_tag">subscriptions</span>
+        </a>
+        <a href="/lp-monitor/" class="card">
+            <div class="card-icon">📊</div>
+            <h3>LP Health Monitor <span class="tag live">Live</span></h3>
+            <p>24/7 pool monitoring — price impact alerts, TVL changes. Free for 1 pool.</p>
+            <span class="tag free">free</span>
+        </a>
+        <a href="/dev-hire/" class="card">
+            <div class="card-icon">💻</div>
+            <h3 data-i18n="card_hire_t">Dev-for-Hire <span class="tag live">Live</span></h3>
+            <p data-i18n="card_hire_d">Custom Solana dev — smart contracts, bots, signal systems, integrations.</p>
+            <span class="tag paid" data-i18n="card_hire_tag">quote req.</span>
+        </a>
+    </div>
+</div>
+
+<!-- ═══ SHOWCASE 2 ═══ -->
+<div class="section" style="padding-top:20px;padding-bottom:20px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div style="border-radius:12px;overflow:hidden;height:160px;border:1px solid var(--border);">
+            <img src="/images/showcase-tech.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Hardware">
+        </div>
+        <div style="border-radius:12px;overflow:hidden;height:160px;border:1px solid var(--border);">
+            <img src="/images/showcase-dashboard.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Analytics">
+        </div>
+        <div style="border-radius:12px;overflow:hidden;height:160px;border:1px solid var(--border);">
+            <img src="/images/showcase-crypto.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Development">
+        </div>
+    </div>
+</div>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<div class="section">
+    <div class="section-label" data-i18n="how_label">How It Works</div>
+    <h2 data-i18n="how_h2">Simple, transparent process</h2>
+    <p class="desc" data-i18n="how_desc">No unnecessary meetings. Tell us what you need, we ship it.</p>
+    <div class="steps">
+        <div class="step">
+            <h3 data-i18n="step1_t">Tell us what you need</h3>
+            <p data-i18n="step1_d">DM us on Telegram with your project requirements. We'll quote you within hours.</p>
+        </div>
+        <div class="step">
+            <h3 data-i18n="step2_t">We build & deploy</h3>
+            <p data-i18n="step2_d">We handle the technical work — smart contracts, UI, deployment. You get updates along the way.</p>
+        </div>
+        <div class="step">
+            <h3 data-i18n="step3_t">You own it</h3>
+            <p data-i18n="step3_d">Everything is transferred to you. Full ownership, no lock-in, no recurring fees unless you want maintenance.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ STATS ═══ -->
+<div class="section" style="padding-top:20px;padding-bottom:40px;">
+    <div style="display:flex;gap:40px;flex-wrap:wrap;">
+        <div><div style="font-size:32px;font-weight:700;color:var(--accent)">8</div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">Live Services</div></div>
+        <div><div style="font-size:32px;font-weight:700;color:var(--accent)">0.01 SOL</div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">Starting Price</div></div>
+        <div><div style="font-size:32px;font-weight:700;color:var(--accent)">12-24h</div><div style="font-size:12px;color:var(--text-sub);margin-top:2px">Delivery Time</div></div>
+    </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+    <div class="col">
+        <h4>Services</h4>
+        <a href="/rug-check/">Rug Check</a>
+        <a href="/blinks/">Blinks Generator</a>
+        <a href="/airdrop/">Airdrop Distributor</a>
+        <a href="/lp-monitor/">LP Monitor</a>
+    </div>
+    <div class="col">
+        <h4>Paid</h4>
+        <a href="/token-launch/">Token Launch</a>
+        <a href="/token-extensions/">Extensions</a>
+        <a href="/payfi/">PayFi</a>
+        <a href="/dev-hire/">Dev-for-Hire</a>
+    </div>
+    <div class="col">
+        <h4>Contact</h4>
+        <a href="https://x.com/lleea_com" target="_blank">𝕏 / Twitter</a>
+        <a href="mailto:contact@lleea.com">Email</a>
+        <a href="https://github.com/lleea-com" target="_blank">GitHub</a>
+        <a href="https://t.me/gC_HK_60611" target="_blank">Telegram</a>
+    </div>
+    <div class="col">
+        <h4>LLEA Token</h4>
+        <a href="https://solscan.io/token/H6ri13SdFRb5H9HSJMPUV4hCzZntue3eexep99ZnWmUN" target="_blank">View on Solscan</a>
+    </div>
+    <div class="bottom">LLE.A — Build on Solana</div>
+</footer>
+
+<script>
+    // ─── Theme ───
+    function toggleTheme() {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        document.getElementById('themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+        try { localStorage.setItem('lleea-theme', next); } catch(e) {}
+    }
+    try {
+        const saved = localStorage.getItem('lleea-theme');
+        if (saved) {
+            document.documentElement.setAttribute('data-theme', saved);
+            document.getElementById('themeToggle').textContent = saved === 'dark' ? '🌙' : '☀️';
+        }
+    } catch(e) {}
+
+    // ─── Lang toggle (EN / 繁 / 简) ───
+    const LANG = {
+        en: {
+            hero_h1: 'On-Chain Infrastructure',
+            hero_sub: 'Solana-native tools and services. From token creation to custom development — we help you launch and manage on Solana.',
+            serv_label: 'Services', serv_h2: 'Everything you need on Solana', serv_desc: 'Free tools for quick checks. Paid services for serious launches. We do the work so you don\'t have to.',
+            card_rug_t: 'Rug Check', card_rug_d: 'Scan any token for red flags — holder concentration, supply, honeypot detection. Free 5x/day.', card_rug_tag: '5/day free',
+            card_blink_t: 'Blinks Generator', card_blink_d: 'Create Solana Actions & Blinks in seconds. Embed anywhere. 3 free/day.', card_blink_tag: '3/day free',
+            card_launch_t: 'Token Launch Bundle', card_launch_d: 'We handle everything: create, add LP, lock, submit to DexScreener. 12-24h delivery.', card_launch_tag: 'from 0.5 SOL',
+            card_ext_t: 'Token Extensions', card_ext_d: 'Deploy tokens with confidential transfers, transfer hooks, timelocks. No-code setup.', card_ext_tag: 'from 0.05 SOL',
+            card_pay_t: 'PayFi', card_pay_d: 'Automated payments — subscriptions, streaming, payroll on Solana.', card_pay_tag: 'subscriptions',
+            card_hire_t: 'Dev-for-Hire', card_hire_d: 'Custom Solana dev — smart contracts, bots, signal systems, integrations.', card_hire_tag: 'quote req.',
+            how_label: 'How It Works', how_h2: 'Simple, transparent process', how_desc: 'No unnecessary meetings. Tell us what you need, we ship it.',
+            step1_t: 'Tell us what you need', step1_d: 'DM us on Telegram with your project requirements. We\'ll quote you within hours.',
+            step2_t: 'We build & deploy', step2_d: 'We handle the technical work — smart contracts, UI, deployment. You get updates along the way.',
+            step3_t: 'You own it', step3_d: 'Everything is transferred to you. Full ownership, no lock-in, no recurring fees unless you want maintenance.',
+        },
+        zh_hk: {
+            hero_h1: '鏈上基建',
+            hero_sub: 'Solana 原生工具同服務。由代幣創建到自訂開發 — 我哋幫你喺 Solana 上搞掂晒。',
+            serv_label: '服務', serv_h2: 'Solana 上你需要嘅一切', serv_desc: '免費工具快 check。付費服務認真搞。我哋做，你唔使煩。',
+            card_rug_t: '掃雷檢查', card_rug_d: '掃描任何 Token — 持有者分佈、供應量、蜜罐檢測。每日5次免費。', card_rug_tag: '每日5次',
+            card_blink_t: 'Blinks 產生器', card_blink_d: '幾秒鐘建立 Solana Actions & Blinks。隨處嵌入。每日3個免費。', card_blink_tag: '每日3次',
+            card_launch_t: '代發Token套餐', card_launch_d: '一條龍：創建、加 LP、鎖倉、提交 DexScreener。12-24小時交付。', card_launch_tag: '0.5 SOL起',
+            card_ext_t: 'Token 擴展', card_ext_d: '部署機密轉帳、轉賬鉤子、時間鎖等擴展。唔使寫 Code。', card_ext_tag: '0.05 SOL起',
+            card_pay_t: 'PayFi', card_pay_d: '自動付款 — 訂閱、串流支付、出糧，全部喺 Solana 上。', card_pay_tag: '訂閱制',
+            card_hire_t: '接案開發', card_hire_d: '自訂 Solana 開發 — 智能合約、Bot、訊號系統、整合。', card_hire_tag: '報價制',
+            how_label: '點樣運作', how_h2: '簡單、透明', how_desc: '冇廢話會議。話俾我哋知你需要咩，我哋就搞掂。',
+            step1_t: '話俾我哋知', step1_d: 'Telegram DM 我哋，講低你個 project 要求。幾小時內報價。',
+            step2_t: '我哋開發部署', step2_d: '技術嘢我哋搞 — 智能合約、UI、部署。你一路收到進度。',
+            step3_t: '你擁有晒', step3_d: '全部交俾你。完全擁有權，冇綁死，冇隱藏收費。',
+        },
+        zh_cn: {
+            hero_h1: '链上基建',
+            hero_sub: 'Solana 原生工具和服务。从代币创建到定制开发 — 我们帮你在 Solana 上搞定一切。',
+            serv_label: '服务', serv_h2: 'Solana 上你需要的一切', serv_desc: '免费工具快速检查。付费服务正经搞。我们做，你不用烦。',
+            card_rug_t: '扫雷检查', card_rug_d: '扫描任何 Token — 持有者分布、供应量、蜜罐检测。每日5次免费。', card_rug_tag: '每日5次',
+            card_blink_t: 'Blinks 生成器', card_blink_d: '几秒钟创建 Solana Actions & Blinks。随处嵌入。每日3个免费。', card_blink_tag: '每日3次',
+            card_launch_t: '代发Token套餐', card_launch_d: '一条龙：创建、加 LP、锁仓、提交 DexScreener。12-24小时交付。', card_launch_tag: '0.5 SOL起',
+            card_ext_t: 'Token 扩展', card_ext_d: '部署机密转账、转账钩子、时间锁等扩展。不用写代码。', card_ext_tag: '0.05 SOL起',
+            card_pay_t: 'PayFi', card_pay_d: '自动付款 — 订阅、流支付、发工资，都在 Solana 上。', card_pay_tag: '订阅制',
+            card_hire_t: '接案开发', card_hire_d: '自定义 Solana 开发 — 智能合约、Bot、信号系统、集成。', card_hire_tag: '报价制',
+            how_label: '如何运作', how_h2: '简单、透明', how_desc: '没有废话会议。告诉我们你需要什么，我们就搞定。',
+            step1_t: '告诉我们', step1_d: 'Telegram DM 我们，说明你的项目需求。几小时内报价。',
+            step2_t: '我们开发部署', step2_d: '技术活我们干 — 智能合约、UI、部署。你一路收到进度。',
+            step3_t: '你拥有全部', step3_d: '全部移交给你。完全所有权，无绑定，无隐藏费用。',
+        }
+    };
+    let currentLang = 'en';
+    const LANG_KEYS = Object.keys(LANG);
+    function cycleLang() {
+        const idx = LANG_KEYS.indexOf(currentLang);
+        currentLang = LANG_KEYS[(idx + 1) % LANG_KEYS.length];
+        applyLang(currentLang);
+    }
+    function applyLang(lang) {
+        const t = LANG[lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (t[key]) el.innerHTML = t[key];
+        });
+        document.getElementById('langToggle').textContent = lang === 'en' ? 'EN' : lang === 'zh_hk' ? '繁' : '简';
+        try { localStorage.setItem('lleea-lang', lang); } catch(e) {}
+    }
+    try {
+        const saved = localStorage.getItem('lleea-lang');
+        if (saved && LANG[saved]) { currentLang = saved; applyLang(saved); }
+    } catch(e) {}
+
+    // ─── Close mobile nav on link click ───
+    document.querySelectorAll('.nav-links a').forEach(a => {
+        a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+    });
+</script>
+</body>
+</html>

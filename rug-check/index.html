@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <title>Rug Check — LLE.A</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--accent:#f97316;--accent-dark:#ea580c;--accent-light:#fb923c;--accent-glow:rgba(249,115,22,0.15);--bg:#06060a;--bg-alt:#0a0a12;--bg-card:rgba(255,255,255,0.02);--text:#e0e0e8;--text-sub:#6b7280;--border:rgba(255,255,255,0.06);--border-hover:rgba(249,115,22,0.3);--badge-bg:rgba(249,115,22,0.15);--toggle-bg:rgba(255,255,255,0.06);transition:background .3s,color .3s,border-color .3s}
+[data-theme="light"]{--bg:#f8fafc;--bg-alt:#f1f5f9;--bg-card:#fff;--text:#0f172a;--text-sub:#64748b;--border:rgba(0,0,0,0.08);--border-hover:rgba(249,115,22,0.4);--badge-bg:rgba(249,115,22,0.1);--toggle-bg:rgba(0,0,0,0.06)}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}.container{max-width:720px;margin:0 auto;padding:60px 24px}
+.back{color:var(--text-sub);text-decoration:none;font-size:13px;display:inline-block;margin-bottom:28px}.back:hover{color:var(--accent)}h1{font-size:28px;font-weight:700;margin-bottom:6px}.sub{color:var(--text-sub);font-size:14px;margin-bottom:32px}
+.input-row{display:flex;gap:8px;margin-bottom:28px}.input-row input{flex:1;padding:14px 18px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none}.input-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.input-row button{padding:14px 28px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:10px;color:#fff;font-weight:600;font-size:14px;cursor:pointer}.input-row button:hover{opacity:.9}.input-row button:disabled{opacity:.4;cursor:not-allowed}
+.result{display:none;margin-top:24px}.result.show{display:block}.result-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}.result-card h3{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text-sub);text-transform:uppercase;letter-spacing:.3px}
+.risk-box{text-align:center;padding:28px;border-radius:12px;margin-bottom:20px}.risk-box .level{font-size:32px;font-weight:800}.risk-box .summary{font-size:13px;margin-top:6px;opacity:.8}.risk-box.low{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2)}.risk-box.medium{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2)}.risk-box.high{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2)}
+.row{display:flex;justify-content:space-between;padding:8px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.03)}.row:last-child{border-bottom:none}.row .val{font-weight:600}.row .val.green{color:#22c55e}.row .val.red{color:#ef4446}.row .val.yellow{color:#eab308}
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:8px;z-index:100;align-items:center}
+.top-btn{width:38px;height:38px;border-radius:50%;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;backdrop-filter:blur(8px)}.top-btn:hover{border-color:var(--accent)}.lang-btn{height:34px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text-sub)}
+.lang-select{width:auto;height:34px;padding:0 10px;border-radius:8px;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;color:var(--text-sub);transition:all 0.2s;backdrop-filter:blur(8px);outline:none}.lang-select:hover{border-color:var(--accent);color:var(--text)}.lang-select option{background:var(--bg-alt);color:var(--text)}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+.error-msg{padding:16px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;color:#ef4444;font-size:13px}
+.usage-bar{display:flex;justify-content:space-between;padding:10px 14px;background:var(--badge-bg);border:1px solid var(--border-hover);border-radius:8px;margin-bottom:16px;font-size:12px}.usage-bar .count{font-weight:600;color:var(--accent)}.usage-bar .upgrade{color:var(--text-sub)}
+@media(max-width:480px){.container{padding:40px 16px}.top-btn{width:32px;height:32px;font-size:14px}.lang-select{height:30px;font-size:10px;padding:0 6px}}
+</style><script src="/js/global-wallet.js"></script></head><body>
+<div class="top-bar"><button class="wallet-btn-global" style="height:34px;padding:0 12px;border-radius:8px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;cursor:pointer;font-size:11px;font-weight:600;color:#fff;transition:opacity .2s;white-space:nowrap" onclick="window.LLE.wallet.connectWallet()">Connect Wallet</button>
+        <select class="lang-select" id="langSelect" onchange="selectLang(this.value)"><option value="en">EN</option><option value="zh_hk">繁</option><option value="zh_cn">简</option></select><button class="top-btn" id="themeToggle" onclick="toggleTheme()">☀️</button></div>
+<div class="container">
+<a href="/" class="back" data-i18n="back">← LLE.A</a>
+<h1 data-i18n="title">🔍 Rug Check</h1>
+<p class="sub" data-i18n="subtitle">Paste any Solana token address — 5-point security check in seconds.</p>
+<div id="usageBar"></div>
+<div class="input-row"><input id="tokenInput" data-i18n-placeholder="input_placeholder" placeholder="Solana token address..." /><button id="scanBtn" data-i18n="scan_btn">Scan</button></div>
+<div id="result" class="result"></div></div>
+<script>
+const LANGUAGES={en:'EN',zh_hk:'繁',zh_cn:'简'};
+const TRANS={
+en:{
+back:'← LLE.A',title:'🔍 Rug Check',subtitle:'Paste any Solana token address — 5-point security check in seconds.',
+input_placeholder:'Solana token address...',scan_btn:'Scan',scanning:'Scanning...',
+alert_invalid:'Invalid address',error:'❌ Error',
+scans_label:'Scans:',premium:'⭐ Premium',
+five_check:'📊 5-Point Check',red_flags:'🔴 Red Flags',green_flags:'🟢 Green Flags',
+top_holders:'🏆 Top Holders',score_breakdown:'📈 Score Breakdown',
+transfer_fee:'✂️ Transfer Fee',lp_pool:'🔒 LP Pool',creator_activity:'👤 Creator Activity',
+price_impact:'📉 Price Impact',top10_holders:'👥 Top 10 Holders',
+none:'None',detected_raydium:'Detected on Raydium',not_found:'Not found',
+limit_reached:'🟡 Limit reached (5/day)',send:'Send',scans:'Scans',
+bps_fee:'bps fee detected'
+},
+zh_hk:{
+back:'← LLE.A',title:'🔍 掃雷檢查',subtitle:'貼上任何 Solana Token 地址 — 5 點安全檢查，秒出結果。',
+input_placeholder:'Solana Token 地址...',scan_btn:'掃描',scanning:'掃描中...',
+alert_invalid:'地址無效',error:'❌ 錯誤',
+scans_label:'掃描次數：',premium:'⭐ 高級',
+five_check:'📊 5 點檢查',red_flags:'🔴 紅旗警告',green_flags:'🟢 綠旗信號',
+top_holders:'🏆 頂級持有者',score_breakdown:'📈 評分明細',
+transfer_fee:'✂️ 轉帳手續費',lp_pool:'🔒 流動性池',creator_activity:'👤 創建者活動',
+price_impact:'📉 價格影響',top10_holders:'👥 前10大持有者',
+none:'無',detected_raydium:'喺 Raydium 檢測到',not_found:'未找到',
+limit_reached:'🟡 已達上限（每日5次）',send:'發送',scans:'次掃描',
+bps_fee:'bps 手續費已檢測'
+},
+zh_cn:{
+back:'← LLE.A',title:'🔍 扫雷检查',subtitle:'粘贴任何 Solana Token 地址 — 5 点安全检查，秒出结果。',
+input_placeholder:'Solana Token 地址...',scan_btn:'扫描',scanning:'扫描中...',
+alert_invalid:'地址无效',error:'❌ 错误',
+scans_label:'扫描次数：',premium:'⭐ 高级',
+five_check:'📊 5 点检查',red_flags:'🔴 红旗警告',green_flags:'🟢 绿旗信号',
+top_holders:'🏆 顶级持有者',score_breakdown:'📈 评分明细',
+transfer_fee:'✂️ 转账手续费',lp_pool:'🔒 流动性池',creator_activity:'👤 创建者活动',
+price_impact:'📉 价格影响',top10_holders:'👥 前10大持有者',
+none:'无',detected_raydium:'在 Raydium 检测到',not_found:'未找到',
+limit_reached:'🟡 已达上限（每日5次）',send:'发送',scans:'次扫描',
+bps_fee:'bps 手续费已检测'
+}
+};
+let currentLang='en';
+function applyLang(l){currentLang=l;const t=TRANS[l]||TRANS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(t[k])el.innerHTML=t[k]});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.getAttribute('data-i18n-placeholder');if(t[k])el.placeholder=t[k]});document.getElementById('langSelect').value=l;try{localStorage.setItem('lleea-lang',l)}catch(e){}}
+function selectLang(l){applyLang(l)}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';try{localStorage.setItem('lleea-theme',n)}catch(e){}}
+try{const s=localStorage.getItem('lleea-lang');if(s&&TRANS[s])applyLang(s)}catch(e){}
+try{const s=localStorage.getItem('lleea-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'☀️':'🌙'}}catch(e){}
+
+document.getElementById('scanBtn').onclick=scanToken;
+document.getElementById('tokenInput').onkeydown=e=>{if(e.key==='Enter')scanToken()};
+
+async function scanToken(){
+ const t=document.getElementById('tokenInput').value.trim(),btn=document.getElementById('scanBtn'),r=document.getElementById('result'),tr=TRANS[currentLang]||TRANS.en;
+ if(!t||t.length<30){alert(tr.alert_invalid||'Invalid address');return}
+ btn.disabled=true;btn.innerHTML='<span class=\"loader\"></span> '+(tr.scanning||'Scanning...');r.classList.remove('show');
+ try{
+  const res=await fetch('/api/rug-check?token='+encodeURIComponent(t));
+  const d=await res.json();
+  if(d.error==='free_limit_reached'){r.innerHTML='<div class=\"limit-msg\"><div style=\"font-size:14px;margin-bottom:8px;\">🟡 '+(tr.limit_reached||'Limit reached (5/day)')+'</div><div class=\"price\">'+(tr.send||'Send')+' '+d.price_sol+' SOL</div><div class=\"wallet\">'+d.payment_wallet+'</div></div>';r.classList.add('show');return}
+  if(d.error){r.innerHTML='<div class=\"error-msg\">❌ '+(tr.error||'Error')+'</div>';r.classList.add('show');return}
+  const rc=d.risk_level.includes('LOW')||d.risk_level.includes('KNOWN')?'low':d.risk_level.includes('MEDIUM')?'medium':'high';
+  let html='<div class=\"risk-box '+rc+'\"><div class=\"level\">'+d.risk_level+'</div><div class=\"summary\">'+(d.summary||'')+'</div></div>';
+  html+='<div class=\"result-card\"><h3>'+(tr.five_check||'📊 5-Point Check')+'</h3>'+mkRow(tr.transfer_fee||'✂️ Transfer Fee',d.transfer_fee!=null?d.transfer_fee+' '+(tr.bps_fee||'bps fee detected'):(tr.none||'None'),d.transfer_fee!=null?'red':'green')+mkRow(tr.lp_pool||'🔒 LP Pool',d.red_flags.some(f=>f.includes('Raydium'))?(tr.detected_raydium||'Detected on Raydium'):(tr.not_found||'Not found'),d.red_flags.some(f=>f.includes('Raydium'))?'green':'yellow')+mkRow(tr.creator_activity||'👤 Creator Activity',d.creator?d.creator.address.slice(0,6)+'...':'N/A','yellow')+mkRow(tr.price_impact||'📉 Price Impact',d.price_impact_pct!=null?d.price_impact_pct+'%':'N/A','yellow')+mkRow(tr.top10_holders||'👥 Top 10 Holders',d.holders?d.holders.slice(0,3).map(h=>h.percentage+'%').join(', '):'N/A','yellow')+'</div>';
+  html+=mkFlags(d.red_flags,d.green_flags,tr);
+  if(d.holders&&d.holders.length){html+='<div class=\"result-card\"><h3>'+(tr.top_holders||'🏆 Top Holders')+'</h3>'+d.holders.slice(0,5).map(h=>'<div class=\"row\"><span style=\"font-family:JetBrains Mono\">'+h.address.slice(0,6)+'...'+h.address.slice(-4)+'</span><span class=\"val\">'+h.percentage+'%</span></div>').join('')+'</div>'}
+  html+='<div class=\"result-card\"><h3>'+(tr.score_breakdown||'📈 Score Breakdown')+'</h3>'+Object.entries(d.score_breakdown||{}).map(([k,v])=>'<div class=\"row\"><span>'+k.replace(/_/g,' ')+'</span><span class=\"val '+(v>0?'red':'green')+'\">+'+(v>0?v:0)+'</span></div>').join('')+'</div>';
+  r.innerHTML=html;r.classList.add('show')
+ }catch(e){r.innerHTML='<div class=\"error-msg\">❌ '+(tr.error||'Error')+'</div>';r.classList.add('show')}
+ finally{btn.disabled=false;btn.innerHTML=tr.scan_btn||'Scan'}
+}
+function mkRow(l,v,c){return '<div class=\"row\"><span>'+l+'</span><span class=\"val '+c+'\">'+v+'</span></div>'}
+function mkFlags(red,green,tr){
+ let h='';
+ if(red.length)h+='<div class=\"result-card\" style=\"border-left:3px solid #ef4444\"><h3>'+(tr.red_flags||'🔴 Red Flags')+'</h3>'+red.map(f=>'<div style=\"font-size:13px;padding:6px 0\">'+f+'</div>').join('')+'</div>';
+ if(green.length)h+='<div class=\"result-card\" style=\"border-left:3px solid #22c55e\"><h3>'+(tr.green_flags||'🟢 Green Flags')+'</h3>'+green.map(f=>'<div style=\"font-size:13px;padding:6px 0\">'+f+'</div>').join('')+'</div>';
+ return h
+}
+async function loadUsage(){try{const r=await fetch('/api/usage');const d=await r.json();const tr=TRANS[currentLang]||TRANS.en;const u=d.services.rug_check;document.getElementById('usageBar').innerHTML=u.is_premium?'<div class=\"usage-bar\">'+(tr.premium||'⭐ Premium')+'</div>':'<div class=\"usage-bar\"><span>'+(tr.scans_label||'Scans:')+' <span class=\"count\">'+u.used+'/'+u.limit+'</span></span></div>'}catch(e){}}
+loadUsage();
+</script></body></html>

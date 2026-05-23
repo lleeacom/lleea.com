@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <title>Token Extensions — LLE.A</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--accent:#f97316;--accent-dark:#ea580c;--accent-light:#fb923c;--accent-glow:rgba(249,115,22,0.15);--bg:#06060a;--bg-alt:#0a0a12;--bg-card:rgba(255,255,255,0.02);--text:#e0e0e8;--text-sub:#6b7280;--border:rgba(255,255,255,0.06);--border-hover:rgba(249,115,22,0.3);--badge-bg:rgba(249,115,22,0.15);--toggle-bg:rgba(255,255,255,0.06);--input-bg:rgba(255,255,255,0.03);transition:background .3s,color .3s,border-color .3s}
+[data-theme="light"]{--bg:#f8fafc;--bg-alt:#f1f5f9;--bg-card:#fff;--text:#0f172a;--text-sub:#64748b;--border:rgba(0,0,0,0.08);--border-hover:rgba(249,115,22,0.4);--badge-bg:rgba(249,115,22,0.1);--toggle-bg:rgba(0,0,0,0.06);--input-bg:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}.container{max-width:720px;margin:0 auto;padding:60px 24px}.back{color:var(--text-sub);text-decoration:none;font-size:13px;display:inline-block;margin-bottom:28px}.back:hover{color:var(--accent)}h1{font-size:28px;font-weight:700;margin-bottom:6px}.sub{color:var(--text-sub);font-size:14px;margin-bottom:32px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:16px}.card h3{font-size:15px;font-weight:600;margin-bottom:16px}
+label{display:block;font-size:12px;color:var(--text-sub);margin-bottom:6px;margin-top:16px}label:first-child{margin-top:0}
+input,select{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+select{cursor:pointer}select option{background:var(--bg);color:var(--text)}
+.btn{padding:14px 28px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:10px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;width:100%;margin-top:16px;transition:opacity .2s}.btn:hover{opacity:.9}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.ext-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ext-card{padding:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}.ext-card:hover{border-color:var(--border-hover)}.ext-card.selected{border-color:var(--accent);background:var(--badge-bg)}
+.ext-card h4{font-size:12px;font-weight:600}.ext-card p{font-size:11px;color:var(--text-sub);margin-top:4px}.ext-card .cost{font-size:10px;color:var(--accent-light);margin-top:4px}.ext-icon{font-size:18px;margin-bottom:4px}
+.result-box{display:none;margin-top:16px;padding:16px;background:var(--badge-bg);border:1px solid var(--accent);border-radius:10px}.result-box.show{display:block}.result-box .price{font-size:20px;font-weight:700;color:var(--accent-light)}.result-box .note{font-size:12px;color:var(--text-sub);margin-top:4px}
+.result-box.success{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.3)}.result-box.success .price{color:#22c55e}
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:8px;z-index:100;align-items:center}
+.top-btn{width:38px;height:38px;border-radius:50%;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;backdrop-filter:blur(8px)}.top-btn:hover{border-color:var(--accent);transform:scale(1.05)}
+.lang-btn{width:auto;height:34px;padding:0 10px;border-radius:8px;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;font-size:12px;font-weight:600;color:var(--text-sub);transition:all .2s;backdrop-filter:blur(8px)}.lang-btn:hover{border-color:var(--accent);color:var(--text)}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.container{padding:40px 16px}.ext-grid{grid-template-columns:1fr}.top-bar{top:12px;right:12px;gap:4px}.top-btn{width:32px;height:32px;font-size:14px}.lang-btn{height:30px;font-size:10px;padding:0 6px}}
+</style><script src="/js/global-wallet.js"></script></head><body>
+<div class="top-bar"><button class="wallet-btn-global" style="height:34px;padding:0 12px;border-radius:8px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;cursor:pointer;font-size:11px;font-weight:600;color:#fff;transition:opacity .2s;white-space:nowrap" onclick="window.LLE.wallet.connectWallet()">Connect Wallet</button><button class="lang-btn" id="langToggle" onclick="cycleLang()">EN</button>
+        <button class="top-btn" id="themeToggle" onclick="toggleTheme()">☀️</button></div>
+<div class="container">
+<a href="/" class="back">← LLE.A</a>
+<h1 data-i18n="ext_title">🛠️ Token Extension Studio</h1>
+<p class="sub" data-i18n="ext_sub">Deploy Solana tokens with advanced extensions — no coding required.</p>
+<div class="card">
+<h3 data-i18n="ext_details">Token Details</h3>
+<label data-i18n="ext_name">Token Name</label><input id="name" />
+<label data-i18n="ext_symbol">Symbol</label><input id="symbol" />
+<label data-i18n="ext_decimals">Decimals</label><select id="decimals"><option value="6">6 (SOL standard)</option><option value="9">9 (max)</option><option value="0">0 (no decimals)</option><option value="2">2 (fiat-like)</option></select>
+<label data-i18n="ext_supply">Total Supply</label><input id="supply" value="1000000000" /></div>
+<div class="card">
+<h3 data-i18n="ext_extensions">Extensions</h3>
+<p style="font-size:12px;color:var(--text-sub);margin-bottom:12px;" data-i18n="ext_select">Select one or more:</p>
+<div class="ext-grid">
+<div class="ext-card" data-ext="confidential_transfers"><div class="ext-icon">🔒</div><h4>Confidential Transfers</h4><p data-i18n="ext_ct">Hidden amounts</p><div class="cost">+0.02 SOL</div></div>
+<div class="ext-card" data-ext="transfer_hook"><div class="ext-icon">🔄</div><h4>Transfer Hook</h4><p data-i18n="ext_th">Royalties/tax</p><div class="cost">+0.03 SOL</div></div>
+<div class="ext-card" data-ext="timelock"><div class="ext-icon">⏱️</div><h4>Timelock</h4><p data-i18n="ext_tl">Lock until date</p><div class="cost">+0.02 SOL</div></div>
+<div class="ext-card" data-ext="permanent_delegate"><div class="ext-icon">🚫</div><h4>Permanent Delegate</h4><p data-i18n="ext_pd">Always controllable</p><div class="cost">+0.01 SOL</div></div>
+<div class="ext-card" data-ext="non_transferable"><div class="ext-icon">🔗</div><h4>Non-Transferable</h4><p data-i18n="ext_nt">Soulbound</p><div class="cost">+0.01 SOL</div></div>
+<div class="ext-card" data-ext="interest_bearing"><div class="ext-icon">📈</div><h4>Interest Bearing</h4><p data-i18n="ext_ib">Auto-yield</p><div class="cost">+0.02 SOL</div></div></div></div>
+<button class="btn" id="estimateBtn" data-i18n="ext_estimate">Estimate Cost 💰</button>
+<button class="btn green" id="deployBtn" data-i18n="ext_deploy">Deploy Now 🚀</button>
+<div class="result-box" id="result"><div style="font-size:13px;color:var(--text-sub);margin-bottom:8px;">Estimated Cost</div><div class="price" id="estimatedCost">0.05 SOL</div><div class="note">Base + extensions</div></div>
+<div class="result-box success" id="deployResult"><div style="font-size:13px;color:var(--text-sub);margin-bottom:8px;">Status</div><div id="deployStatus" style="color:#22c55e;"></div></div></div>
+<script>
+const LANGUAGES={en:'EN',zh_hk:'繁',zh_cn:'简'};
+const TRANS={en:{ext_title:'🛠️ Token Extension Studio',ext_sub:'Deploy Solana tokens with advanced extensions — no coding required.',ext_details:'Token Details',ext_name:'Token Name',ext_symbol:'Symbol',ext_decimals:'Decimals',ext_supply:'Total Supply',ext_extensions:'Extensions',ext_select:'Select one or more:',ext_ct:'Hidden amounts',ext_th:'Royalties/tax',ext_tl:'Lock until date',ext_pd:'Always controllable',ext_nt:'Soulbound',ext_ib:'Auto-yield',ext_estimate:'Estimate Cost 💰',ext_deploy:'Deploy Now 🚀'},
+zh_hk:{ext_title:'🛠️ Token 擴展工作室',ext_sub:'部署支援進階擴展嘅 Solana Token — 唔使寫Code。',ext_details:'Token 詳細資料',ext_name:'Token 名稱',ext_symbol:'代號',ext_decimals:'小數點位',ext_supply:'總供應量',ext_extensions:'擴展功能',ext_select:'揀一個或多個：',ext_ct:'隱藏金額',ext_th:'版稅/稅',ext_tl:'鎖到指定日期',ext_pd:'永遠可控',ext_nt:'靈魂綁定',ext_ib:'自動生息',ext_estimate:'估算成本 💰',ext_deploy:'立即部署 🚀'},
+zh_cn:{ext_title:'🛠️ Token 扩展工作室',ext_sub:'部署支持高级扩展的 Solana Token — 不用写代码。',ext_details:'Token 详细信息',ext_name:'Token 名称',ext_symbol:'代号',ext_decimals:'小数点位数',ext_supply:'总供应量',ext_extensions:'扩展功能',ext_select:'选择一个或多个：',ext_ct:'隐藏金额',ext_th:'版税/税',ext_tl:'锁到指定日期',ext_pd:'永远可控',ext_nt:'灵魂绑定',ext_ib:'自动生息',ext_estimate:'估算成本 💰',ext_deploy:'立即部署 🚀'}
+};
+let currentLang='en';
+function applyLang(lang){currentLang=lang;const t=TRANS[lang]||TRANS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(t[k])el.innerHTML=t[k]});document.getElementById('langToggle').textContent=LANGUAGES[lang];try{localStorage.setItem('lleea-lang',lang)}catch(e){}}
+function cycleLang(){const langs=['en','zh_hk','zh_cn'];applyLang(langs[(langs.indexOf(currentLang)+1)%langs.length])}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';try{localStorage.setItem('lleea-theme',n)}catch(e){}}
+try{const s=localStorage.getItem('lleea-lang');if(s&&TRANS[s])applyLang(s)}catch(e){}
+try{const s=localStorage.getItem('lleea-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'☀️':'🌙'}}catch(e){}
+
+const selectedExts=new Set();
+document.querySelectorAll('.ext-card').forEach(c=>{c.addEventListener('click',()=>{const e=c.dataset.ext;selectedExts.has(e)?(selectedExts.delete(e),c.classList.remove('selected')):(selectedExts.add(e),c.classList.add('selected'));updateEstimate()})})
+async function updateEstimate(){const exts=Array.from(selectedExts);try{const r=await fetch('/api/token-extensions/estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({extensions:exts})});const d=await r.json();if(d.estimated_cost_sol){document.getElementById('estimatedCost').textContent=d.estimated_cost_sol+' SOL (~$'+d.estimated_cost_usd+')';document.getElementById('result').classList.add('show')}}catch(e){}}
+document.getElementById('estimateBtn').addEventListener('click',updateEstimate);
+document.getElementById('deployBtn').addEventListener('click',async()=>{const n=document.getElementById('name').value.trim(),s=document.getElementById('symbol').value.trim(),dc=parseInt(document.getElementById('decimals').value),sp=parseInt(document.getElementById('supply').value),ex=Array.from(selectedExts);const b=document.getElementById('deployBtn');if(!n||!s){alert('Name & symbol required');return}
+b.disabled=true;b.innerHTML='<span class="loader"></span>'
+try{const r=await fetch('/api/token-extensions/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,symbol:s,decimals:dc,supply:sp,extensions:ex})});const d=await r.json()
+document.getElementById('deployStatus').innerHTML='✅ Order submitted!<br>Order ID: <strong>'+d.order_id+'</strong><br>Cost: <strong>'+d.estimated_cost_sol+' SOL</strong>'
+document.getElementById('deployResult').classList.add('show')}catch(e){alert('Error: '+e.message)}finally{b.disabled=false;b.innerHTML='Deploy Now 🚀'}})
+</script></body></html>

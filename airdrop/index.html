@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <title>Airdrop Distributor — LLE.A</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--accent:#f97316;--accent-dark:#ea580c;--accent-light:#fb923c;--accent-glow:#f97316;--bg:#06060a;--bg-alt:#0a0a12;--bg-card:rgba(255,255,255,0.02);--text:#e0e0e8;--text-sub:#6b7280;--border:rgba(255,255,255,0.06);--border-hover:rgba(249,115,22,0.3);--badge-bg:rgba(249,115,22,0.15);--toggle-bg:rgba(255,255,255,0.06);--input-bg:rgba(255,255,255,0.03);transition:background .3s,color .3s,border-color .3s}
+[data-theme="light"]{--bg:#f8fafc;--bg-alt:#f1f5f9;--bg-card:#fff;--text:#0f172a;--text-sub:#64748b;--border:rgba(0,0,0,0.08);--border-hover:rgba(249,115,22,0.4);--badge-bg:rgba(249,115,22,0.1);--toggle-bg:rgba(0,0,0,0.06);--input-bg:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}.container{max-width:720px;margin:0 auto;padding:60px 24px}
+.back{color:var(--text-sub);text-decoration:none;font-size:13px;display:inline-block;margin-bottom:28px}.back:hover{color:var(--accent)}h1{font-size:28px;font-weight:700;margin-bottom:6px}.sub{color:var(--text-sub);font-size:14px;margin-bottom:32px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:16px}.card h3{font-size:15px;font-weight:600;margin-bottom:16px}
+label{display:block;font-size:12px;color:var(--text-sub);margin-bottom:6px;margin-top:16px}label:first-child{margin-top:0}
+input,textarea,select{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;font-family:Inter,sans-serif}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,0.15)}textarea{min-height:150px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12px}
+.btn{padding:14px 28px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:10px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;width:100%;margin-top:16px}.btn:hover{opacity:.9}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:8px;z-index:100;align-items:center}.top-btn{width:38px;height:38px;border-radius:50%;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;backdrop-filter:blur(8px)}.top-btn:hover,.lang-btn:hover{border-color:var(--accent)}.lang-btn{height:34px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text-sub)}
+.lang-select{width:auto;height:34px;padding:0 10px;border-radius:8px;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;color:var(--text-sub);transition:all 0.2s;backdrop-filter:blur(8px);outline:none}.lang-select:hover{border-color:var(--accent);color:var(--text)}.lang-select option{background:var(--bg-alt);color:var(--text)}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}
+.result-box{display:none;margin-top:16px;padding:16px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;font-size:13px}.result-box.show{display:block}
+.wallet-addr{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-light);background:rgba(0,0,0,0.3);padding:10px;border-radius:6px;margin:8px 0;word-break:break-all}
+.price-display{text-align:center;padding:20px;background:var(--badge-bg);border:1px solid var(--accent);border-radius:10px;margin-bottom:16px}.price-display .sol{font-size:28px;font-weight:800;color:var(--accent)}.price-display .usd{font-size:14px;color:var(--text-sub)}
+.step-box{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.6}.step-box strong{color:var(--accent)}
+@media(max-width:480px){.container{padding:40px 16px}.top-btn{width:32px;height:32px;font-size:14px}.lang-select{height:30px;font-size:10px;padding:0 6px}}
+</style><script src="/js/global-wallet.js"></script></head><body>
+<div class="top-bar"><button class="wallet-btn-global" style="height:34px;padding:0 12px;border-radius:8px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;cursor:pointer;font-size:11px;font-weight:600;color:#fff;transition:opacity .2s;white-space:nowrap" onclick="window.LLE.wallet.connectWallet()">Connect Wallet</button>
+        <select class="lang-select" id="langSelect" onchange="selectLang(this.value)"><option value="en">EN</option><option value="zh_hk">繁</option><option value="zh_cn">简</option></select><button class="top-btn" id="themeToggle" onclick="toggleTheme()">☀️</button></div>
+<div class="container">
+<a href="/" class="back" data-i18n="back">← LLE.A</a>
+<h1 data-i18n="title">📦 Airdrop Distributor</h1>
+<p class="sub" data-i18n="subtitle">Upload a list of wallets — we'll send your SPL token to everyone automatically. From 0.05 SOL per batch.</p>
+<div class="step-box" data-i18n="step_box"><strong>How it works:</strong><br>1. Enter token address + wallet addresses → 2. We estimate cost → 3. Send SOL → 4. We distribute to all wallets</div>
+<div class="card">
+<h3 data-i18n="section1_title">1. Token Details</h3>
+<label data-i18n="label_mint">Token Mint Address</label><input id="tokenMint" data-i18n-placeholder="placeholder_mint" placeholder="Solana token mint address" />
+<label data-i18n="label_amount">Amount Per Wallet</label><input id="amountPerWallet" type="text" data-i18n-placeholder="placeholder_amount" placeholder="e.g. 1000" />
+<label data-i18n="label_name">Airdrop Name (optional)</label><input id="airdropName" data-i18n-placeholder="placeholder_name" placeholder="e.g. Community Round 1" />
+<label data-i18n="label_wallet">Your Wallet (for verification)</label><input id="walletAddr" data-i18n-placeholder="placeholder_wallet" placeholder="Your Solana wallet" /></div>
+<div class="card">
+<h3 data-i18n="section2_title">2. Recipients</h3>
+<label data-i18n="label_recipients">Wallet Addresses (one per line, max 500)</label>
+<textarea id="recipients" data-i18n-placeholder="placeholder_recipients" placeholder="7vP3...&#10;8FhmAD5...&#10;DezXAZ8..."></textarea>
+<div style="font-size:11px;color:var(--text-sub);margin-top:6px;" id="walletCount" data-i18n="wallet_count">0 wallets entered</div></div>
+<div id="priceBox" class="price-display" style="display:none">
+<div class="sol" id="priceSol">0 SOL</div>
+<div class="usd" id="priceUsd">$0 USD</div>
+<div style="font-size:11px;color:var(--text-sub);margin-top:4px;" data-i18n="price_note">Includes all gas + service fees</div></div>
+<button class="btn" id="estimateBtn" data-i18n="estimate_btn">Estimate Cost 💰</button>
+<button class="btn green" id="submitBtn" data-i18n="submit_btn">Submit Airdrop Order 🚀</button>
+<div class="result-box" id="result"></div></div>
+<script>
+const LANGUAGES={en:'EN',zh_hk:'繁',zh_cn:'简'};
+const TRANS={
+en:{
+back:'← LLE.A',title:'📦 Airdrop Distributor',
+subtitle:'Upload a list of wallets — we\'ll send your SPL token to everyone automatically. From 0.05 SOL per batch.',
+step_box:'<strong>How it works:</strong><br>1. Enter token address + wallet addresses → 2. We estimate cost → 3. Send SOL → 4. We distribute to all wallets',
+section1_title:'1. Token Details',section2_title:'2. Recipients',
+label_mint:'Token Mint Address',label_amount:'Amount Per Wallet',label_name:'Airdrop Name (optional)',label_wallet:'Your Wallet (for verification)',
+label_recipients:'Wallet Addresses (one per line, max 500)',
+placeholder_mint:'Solana token mint address',placeholder_amount:'e.g. 1000',placeholder_name:'e.g. Community Round 1',
+placeholder_wallet:'Your Solana wallet',placeholder_recipients:'7vP3...',
+wallet_count:'0 wallets entered',price_note:'Includes all gas + service fees',
+estimate_btn:'Estimate Cost 💰',submit_btn:'Submit Airdrop Order 🚀',
+loading:'Submitting...',error:'Error',
+alert_wallets:'Enter at least 1 wallet',alert_fields:'Fill all fields',
+order_submitted:'✅ Order submitted!',batch_id:'Batch ID:',send:'Send',send_to:'Send',to_label:'to:',
+includes_gas:'Includes all gas + service fees'
+},
+zh_hk:{
+back:'← LLE.A',title:'📦 空投分發器',
+subtitle:'上傳錢包列表 — 我哋會自動將你嘅 SPL Token 發送俾每一個人。每批 0.05 SOL 起。',
+step_box:'<strong>運作方式：</strong><br>1. 輸入 Token 地址 + 錢包地址 → 2. 我哋估算成本 → 3. 發送 SOL → 4. 我哋分發俾所有錢包',
+section1_title:'1. Token 詳情',section2_title:'2. 接收者',
+label_mint:'Token Mint 地址',label_amount:'每個錢包數量',label_name:'空投名稱（可選）',label_wallet:'你的錢包（用於驗證）',
+label_recipients:'錢包地址（每行一個，最多 500 個）',
+placeholder_mint:'Solana Token Mint 地址',placeholder_amount:'例如 1000',placeholder_name:'例如 社區第一輪',
+placeholder_wallet:'你的 Solana 錢包',placeholder_recipients:'7vP3...',
+wallet_count:'0 個錢包已輸入',price_note:'已包含所有 Gas + 服務費',
+estimate_btn:'估算成本 💰',submit_btn:'提交空投訂單 🚀',
+loading:'提交中...',error:'錯誤',
+alert_wallets:'請輸入至少 1 個錢包',alert_fields:'請填寫所有欄位',
+order_submitted:'✅ 訂單已提交！',batch_id:'批次 ID：',send:'發送',send_to:'發送',to_label:'至：',
+includes_gas:'已包含所有 Gas + 服務費'
+},
+zh_cn:{
+back:'← LLE.A',title:'📦 空投分发器',
+subtitle:'上传钱包列表 — 我们会自动将你的 SPL Token 发送给每一个人。每批 0.05 SOL 起。',
+step_box:'<strong>运作方式：</strong><br>1. 输入 Token 地址 + 钱包地址 → 2. 我们估算成本 → 3. 发送 SOL → 4. 我们分发给所有钱包',
+section1_title:'1. Token 详情',section2_title:'2. 接收者',
+label_mint:'Token Mint 地址',label_amount:'每个钱包数量',label_name:'空投名称（可选）',label_wallet:'你的钱包（用于验证）',
+label_recipients:'钱包地址（每行一个，最多 500 个）',
+placeholder_mint:'Solana Token Mint 地址',placeholder_amount:'例如 1000',placeholder_name:'例如 社区第一轮',
+placeholder_wallet:'你的 Solana 钱包',placeholder_recipients:'7vP3...',
+wallet_count:'0 个钱包已输入',price_note:'已包含所有 Gas + 服务费',
+estimate_btn:'估算成本 💰',submit_btn:'提交空投订单 🚀',
+loading:'提交中...',error:'错误',
+alert_wallets:'请输入至少 1 个钱包',alert_fields:'请填写所有字段',
+order_submitted:'✅ 订单已提交！',batch_id:'批次 ID：',send:'发送',send_to:'发送',to_label:'至：',
+includes_gas:'已包含所有 Gas + 服务费'
+}
+};
+let currentLang='en';
+function applyLang(l){currentLang=l;const t=TRANS[l]||TRANS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(t[k])el.innerHTML=t[k]});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.getAttribute('data-i18n-placeholder');if(t[k])el.placeholder=t[k]});document.getElementById('langSelect').value=l;try{localStorage.setItem('lleea-lang',l)}catch(e){}}
+function selectLang(l){applyLang(l)}
+function toggleTheme(){const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';try{localStorage.setItem('lleea-theme',n)}catch(e){}}
+try{const s=localStorage.getItem('lleea-lang');if(s&&TRANS[s])applyLang(s)}catch(e){}
+try{const s=localStorage.getItem('lleea-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'☀️':'🌙'}}catch(e){}
+
+document.getElementById('recipients').addEventListener('input',function(){
+ const tr=TRANS[currentLang]||TRANS.en;
+ const count=this.value.split('\n').filter(l=>l.trim().length>30).length;
+ document.getElementById('walletCount').textContent=count+' '+(currentLang==='en'?'wallets entered':currentLang==='zh_hk'?'個錢包已輸入':'个钱包已输入');
+});
+document.getElementById('estimateBtn').addEventListener('click',async()=>{
+ const tr=TRANS[currentLang]||TRANS.en;
+ const wallets=document.getElementById('recipients').value.split('\n').filter(l=>l.trim().length>30);
+ if(wallets.length<1){alert(tr.alert_wallets||'Enter at least 1 wallet');return}
+ document.getElementById('estimateBtn').disabled=true;document.getElementById('estimateBtn').innerHTML='<span class=\"loader\"></span>';
+ try{
+  const res=await fetch('/api/airdrop/price',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({count:Math.min(wallets.length,500)})});
+  const d=await res.json();
+  document.getElementById('priceSol').textContent=d.price_sol+' SOL';
+  document.getElementById('priceUsd').textContent='~$'+d.price_usd+' USD';
+  document.getElementById('priceBox').style.display='block';
+ }catch(e){alert(tr.error||'Error')}
+ finally{document.getElementById('estimateBtn').disabled=false;document.getElementById('estimateBtn').innerHTML=tr.estimate_btn||'Estimate Cost 💰'}
+});
+document.getElementById('submitBtn').addEventListener('click',async()=>{
+ const tr=TRANS[currentLang]||TRANS.en;
+ const tokenMint=document.getElementById('tokenMint').value.trim(),wallet=document.getElementById('walletAddr').value.trim();
+ const amountPerWallet=document.getElementById('amountPerWallet').value.trim();
+ const recipients=document.getElementById('recipients').value.split('\n').filter(l=>l.trim().length>30);
+ const name=document.getElementById('airdropName').value.trim();
+ if(!tokenMint||!wallet||!amountPerWallet||recipients.length<1){alert(tr.alert_fields||'Fill all fields');return}
+ document.getElementById('submitBtn').disabled=true;document.getElementById('submitBtn').innerHTML='<span class=\"loader\"></span> '+(tr.loading||'Submitting...');
+ try{
+  const res=await fetch('/api/airdrop/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,token_mint:tokenMint,wallet,amount_per_wallet:amountPerWallet,recipients:recipients.slice(0,500)})});
+  const d=await res.json();
+  document.getElementById('result').innerHTML='✅ '+(tr.order_submitted||'Order submitted!')+'<br>'+(tr.batch_id||'Batch ID:')+' <strong>'+d.batch_id+'</strong><br>'+(tr.send||'Send')+' <strong>'+d.price_sol+' SOL</strong> '+(tr.to_label||'to:')+'<div class=\"wallet-addr\">'+d.payment_wallet+'</div><span style=\"font-size:12px;color:var(--text-sub);\">'+d.message+'</span>';
+  document.getElementById('result').classList.add('show');
+ }catch(e){alert(tr.error||'Error')}
+ finally{document.getElementById('submitBtn').disabled=false;document.getElementById('submitBtn').innerHTML=tr.submit_btn||'Submit Airdrop Order 🚀'}
+});
+</script></body></html>

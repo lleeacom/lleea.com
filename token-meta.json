@@ -1,0 +1,16 @@
+{
+  "name": "LLEA",
+  "symbol": "LLEA",
+  "description": "LLEA — On-Chain Infrastructure. Solana-native services, developer tools, and decentralized infrastructure.",
+  "image": "https://lleea.com/logo-token.png",
+  "external_url": "https://lleea.com",
+  "properties": {
+    "category": "utility",
+    "files": [
+      {
+        "uri": "https://lleea.com/logo-token.png",
+        "type": "image/png"
+      }
+    ]
+  }
+}

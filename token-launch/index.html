@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <title>Token Launch — LLE.A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.0/lib/index.iife.min.js"></script>
+<script src="/js/global-wallet.js"></script><script src="/wallet.js?v=8"></script>
+<style>
+:root{--accent:#f97316;--accent-dark:#ea580c;--accent-light:#fb923c;--accent-glow:rgba(249,115,22,0.15);--bg:#06060a;--bg-alt:#0a0a12;--bg-card:rgba(255,255,255,0.02);--text:#e0e0e8;--text-sub:#6b7280;--border:rgba(255,255,255,0.06);--border-hover:rgba(249,115,22,0.3);--badge-bg:rgba(249,115,22,0.15);--toggle-bg:rgba(255,255,255,0.06);--input-bg:rgba(255,255,255,0.03);--green:#22c55e;--green-bg:rgba(34,197,94,0.08);transition:background .3s,color .3s,border-color .3s}
+[data-theme="light"]{--bg:#f8fafc;--bg-alt:#f1f5f9;--bg-card:#fff;--text:#0f172a;--text-sub:#64748b;--border:rgba(0,0,0,0.08);--border-hover:rgba(249,115,22,0.4);--badge-bg:rgba(249,115,22,0.1);--toggle-bg:rgba(0,0,0,0.06);--input-bg:#f8fafc}
+*{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}
+.container{max-width:720px;margin:0 auto;padding:60px 24px}
+.back{color:var(--text-sub);text-decoration:none;font-size:13px;display:inline-block;margin-bottom:28px;transition:color .2s}.back:hover{color:var(--accent)}
+h1{font-size:28px;font-weight:700;margin-bottom:6px}.sub{color:var(--text-sub);font-size:14px;margin-bottom:32px}
+.top-bar{position:fixed;top:20px;right:20px;display:flex;gap:8px;z-index:100;align-items:center}
+.top-btn{width:38px;height:38px;border-radius:50%;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;backdrop-filter:blur(8px)}.top-btn:hover{border-color:var(--accent);transform:scale(1.05)}
+.lang-select{width:auto;height:34px;padding:0 10px;border-radius:8px;background:var(--toggle-bg);border:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;color:var(--text-sub);transition:all .2s;backdrop-filter:blur(8px);outline:none}
+.lang-select:hover{border-color:var(--accent);color:var(--text)}.lang-select option{background:var(--bg-alt);color:var(--text)}
+.wallet-btn{height:34px;padding:0 12px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;cursor:pointer;font-size:11px;font-weight:600;color:#fff;transition:opacity .2s;white-space:nowrap}.wallet-btn:hover{opacity:.9}
+.wallet-btn.connected{background:linear-gradient(135deg,var(--green),#16a34a);font-size:10px;padding:0 10px;min-width:90px}
+.wallet-btn.connected:hover{opacity:.9;background:linear-gradient(135deg,#ef4444,#dc2626)}
+.tiers{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.tier-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;position:relative;transition:all .2s;cursor:pointer;border-left:3px solid transparent}
+.tier-card:hover{border-color:var(--border-hover)}.tier-card.active{border-left-color:var(--accent);border-color:var(--border-hover);background:var(--badge-bg)}
+.tier-card.recommended{border-color:var(--accent);background:var(--badge-bg)}
+.tier-card .badge-rec{position:absolute;top:-10px;right:20px;padding:4px 12px;background:var(--accent);color:#fff;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase}
+.tier-name{font-size:16px;font-weight:700;margin-bottom:2px}
+.tier-price{font-size:28px;font-weight:800;color:var(--accent)}.tier-price span{font-size:13px;font-weight:400;color:var(--text-sub)}
+.tier-includes{list-style:none;padding:0;margin-top:8px}.tier-includes li{padding:4px 0;font-size:12px;color:var(--text-sub)}.tier-includes li::before{content:"✓ ";color:var(--green)}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.card h3{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column}
+label{font-size:11px;font-weight:600;color:var(--text-sub);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+input,textarea,select{width:100%;padding:10px 12px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s;font-family:Inter,sans-serif}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea{resize:vertical;min-height:60px}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{padding:12px 24px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:10px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;transition:opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{opacity:.9}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-wallet{background:linear-gradient(135deg,#6366f1,#4f46e5)}.btn-success{background:linear-gradient(135deg,var(--green),#16a34a)}
+.mobile-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:999;align-items:center;justify-content:center;padding:24px}.mobile-overlay.show{display:flex}
+.mobile-modal{background:var(--bg-alt);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:360px;width:100%}.mobile-modal h3{font-size:16px;font-weight:700;margin-bottom:8px}.mobile-modal p{font-size:13px;color:var(--text-sub);margin-bottom:20px;line-height:1.5}
+.mobile-opt{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;cursor:pointer;transition:all .2s;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}.mobile-opt:hover,.mobile-opt:active{border-color:var(--accent);background:var(--badge-bg)}
+.mobile-opt img{width:32px;height:32px;border-radius:8px}.mobile-opt .name{font-size:14px;font-weight:600}.mobile-opt .desc{font-size:11px;color:var(--text-sub);margin-top:2px}
+.mobile-close{margin-top:12px;text-align:center;font-size:12px;color:var(--text-sub);cursor:pointer;padding:8px}.mobile-close:hover{color:var(--text)}
+.qr-box{text-align:center;margin:16px 0 12px}.qr-box img{width:140px;height:140px;border-radius:8px;background:#fff;padding:8px}
+.qr-box .hint{font-size:11px;color:var(--text-sub);margin-top:6px}
+.steps{font-size:13px;line-height:1.7;color:var(--text-sub);padding:12px;background:var(--input-bg);border-radius:8px;margin-bottom:16px}.steps strong{color:var(--text)}
+.wallet-fallback{margin-top:16px;padding:14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;display:none}
+.wallet-fallback .addr{font-family:'JetBrains Mono',monospace;font-size:12px;word-break:break-all;color:var(--accent)}
+.loader{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-box{display:none;margin-top:16px;padding:16px;border-radius:10px;font-size:13px;line-height:1.6}.result-box.show{display:block}
+.result-box.success{background:var(--green-bg);border:1px solid rgba(34,197,94,0.2)}
+.result-box.error{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)}
+.copy-btn{font-size:11px;padding:4px 10px;background:var(--toggle-bg);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text-sub);transition:all .2s;margin-left:8px}.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.status-check{margin-top:24px;padding:16px;background:var(--badge-bg);border:1px solid var(--border);border-radius:10px;text-align:center;font-size:12px;color:var(--text-sub)}.status-check a{color:var(--accent);text-decoration:none;font-weight:600}
+
+/* Confirm Modal */
+.confirm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.75);z-index:999;align-items:center;justify-content:center;padding:24px}
+.confirm-overlay.show{display:flex}
+.confirm-modal{background:var(--bg-alt);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto}
+.confirm-modal h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.confirm-modal .sub{font-size:13px;color:var(--text-sub);margin-bottom:20px}
+.confirm-grid{display:grid;gap:10px;margin-bottom:20px}
+.confirm-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;background:var(--input-bg);border-radius:8px;font-size:13px;line-height:1.4}
+.confirm-row .label{color:var(--text-sub);font-size:11px;font-weight:600;text-transform:uppercase;min-width:80px}
+.confirm-row .value{text-align:right;font-weight:600;word-break:break-all}
+.confirm-row .value.price{color:var(--accent);font-size:18px;font-weight:800}
+.confirm-row .value.wallet{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-sub);font-weight:400}
+.confirm-actions{display:flex;gap:10px;margin-top:16px}
+.confirm-actions .btn{flex:1}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);font-weight:500}
+.btn-ghost:hover{background:var(--toggle-bg);border-color:var(--text-sub)}
+.step-bar{display:flex;gap:8px;margin-bottom:24px;padding:0}.step{flex:1;padding:10px;text-align:center;font-size:11px;font-weight:600;border-radius:8px;background:var(--toggle-bg);color:var(--text-sub);opacity:.5}.step.active{opacity:1;background:var(--badge-bg);color:var(--accent);border:1px solid var(--accent)}.step.done{opacity:.8;color:var(--green);background:var(--green-bg)}
+@media(max-width:480px){.container{padding:40px 16px}.top-bar{top:12px;right:12px;gap:4px}}
+</style></head><body>
+<div class="top-bar">
+  <button class="wallet-btn wallet-btn-global" id="walletBtn">Connect Wallet</button>
+  <select class="lang-select" id="langSelect" onchange="selectLang(this.value)">
+    <option value="en">EN</option><option value="zh_hk">繁</option><option value="zh_cn">简</option>
+  </select>
+  <button class="top-btn" id="themeToggle" onclick="toggleTheme()">☀️</button>
+</div>
+<div class="container">
+<a href="/" class="back">← LLE.A</a>
+<h1 data-i18n="title">🚀 Token Launch Bundle</h1>
+<p class="sub" data-i18n="sub">Fill in your token details, connect your wallet, and pay in one click. We handle the rest.</p>
+
+<div class="step-bar">
+  <div class="step active" id="step1" data-i18n="step1">1. Fill Details</div>
+  <div class="step" id="step2" data-i18n="step2">2. Confirm & Pay</div>
+  <div class="step" id="step3" data-i18n="step3">3. Done 🎉</div>
+</div>
+
+<div class="tiers" id="tiersContainer"></div>
+
+<div class="card">
+<h3>📋 <span data-i18n="token_details">Token Details</span></h3>
+<div class="form-grid">
+  <div class="form-group"><label data-i18n="lbl_name">Token Name *</label><input id="tokenName" placeholder="e.g. My Token" maxlength="32" /></div>
+  <div class="form-group"><label data-i18n="lbl_symbol">Symbol *</label><input id="tokenSymbol" placeholder="e.g. MYTK" maxlength="10" style="text-transform:uppercase" /></div>
+  <div class="form-group"><label data-i18n="lbl_supply">Supply *</label><input id="tokenSupply" type="number" placeholder="e.g. 1000000000" min="1" /></div>
+  <div class="form-group"><label data-i18n="lbl_decimals">Decimals</label><input id="tokenDecimals" type="number" value="9" min="0" max="18" /></div>
+  <div class="form-group" style="grid-column:1/-1"><label data-i18n="lbl_desc">Description</label><textarea id="tokenDesc" placeholder="What is this token about?" maxlength="500"></textarea></div>
+  <div class="form-group" style="grid-column:1/-1"><label data-i18n="lbl_image">Image URL (optional)</label><input id="tokenImage" placeholder="https://..." /></div>
+</div>
+</div>
+
+<div class="card">
+<h3>🔗 <span data-i18n="social_links">Social Links (optional)</span></h3>
+<div class="form-grid">
+  <div class="form-group"><label>X / Twitter</label><input id="socialX" placeholder="https://x.com/..." /></div>
+  <div class="form-group"><label>Telegram</label><input id="socialTg" placeholder="https://t.me/..." /></div>
+  <div class="form-group" style="grid-column:1/-1"><label>Website</label><input id="socialWeb" placeholder="https://..." /></div>
+</div>
+</div>
+
+<div class="card" id="paymentSection">
+<h3>💳 <span data-i18n="payment_title">Payment</span></h3>
+<div id="walletStatus" style="font-size:13px;color:var(--text-sub);margin-bottom:12px">
+  <span data-i18n="connect_prompt">Connect your Solana wallet to pay in one click.</span>
+</div>
+<div id="paidInfo" style="display:none;margin-bottom:12px;padding:12px;background:var(--green-bg);border:1px solid rgba(34,197,94,0.2);border-radius:8px;font-size:13px">
+  ✅ <span data-i18n="wallet_connected">Wallet connected:</span> <strong id="connectedAddr" style="font-family:'JetBrains Mono',monospace;font-size:11px"></strong>
+</div>
+<label data-i18n="lbl_selected">Selected Tier</label>
+<div id="selectedTier" style="font-size:14px;font-weight:600;color:var(--text-sub);margin-bottom:12px;padding:10px;background:var(--input-bg);border-radius:8px;border:1px solid var(--border)">
+  <span data-i18n="click_tier">Choose a tier above</span>
+</div>
+<button class="btn btn-success" id="payBtn" style="width:100%">
+  <span data-i18n="pay_btn">Pay & Submit</span>
+</button>
+<div class="result-box" id="result"></div>
+</div>
+
+<div class="status-check">
+  🔍 <span data-i18n="already_ordered">Already placed an order?</span> <a href="/token-launch/?check=1" data-i18n="check_status">Check Order Status →</a>
+</div>
+</div>
+
+<!-- Confirm Modal (Step 2) -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-modal">
+    <h2 id="confirmTitle">📋 確認訂單</h2>
+    <p class="sub" id="confirmSub">核對以下資料無誤後，再確認付款。</p>
+    <div class="confirm-grid" id="confirmGrid">
+      <div class="confirm-row">
+        <span class="label">套餐</span>
+        <span class="value" id="cfTier"></span>
+      </div>
+      <div class="confirm-row">
+        <span class="label">價格</span>
+        <span class="value price" id="cfPrice"></span>
+      </div>
+      <div class="confirm-row">
+        <span class="label">Token</span>
+        <span class="value" id="cfToken"></span>
+      </div>
+      <div class="confirm-row">
+        <span class="label">發行量</span>
+        <span class="value" id="cfSupply"></span>
+      </div>
+      <div class="confirm-row">
+        <span class="label">小數位</span>
+        <span class="value" id="cfDecimals"></span>
+      </div>
+      <div class="confirm-row">
+        <span class="label">付款錢包</span>
+        <span class="value wallet" id="cfWallet"></span>
+      </div>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="cfBack" onclick="closeConfirm()">✏️ 返回修改</button>
+      <button class="btn btn-success" id="cfConfirm">✅ 確認付款</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Wallet Overlay -->
+<div class="mobile-overlay" id="mobileOverlay">
+  <div class="mobile-modal">
+    <h3 data-i18n="mobile_title">📱 Use Phantom Browser</h3>
+    <p data-i18n="mobile_desc">Step-by-step to connect your wallet on mobile:</p>
+    <div class="steps">
+      <strong data-i18n="step_a">1️⃣</strong> <span data-i18n="mobile_step1">Open <strong>Phantom</strong> app on your phone</span><br>
+      <strong data-i18n="step_b">2️⃣</strong> <span data-i18n="mobile_step2">Tap the <strong>🌐 Browser</strong> icon (bottom)</span><br>
+      <strong data-i18n="step_c">3️⃣</strong> <span data-i18n="mobile_step3">Go to: <strong>lleea.com/token-launch/</strong></span><br>
+      <strong data-i18n="step_d">4️⃣</strong> <span data-i18n="mobile_step4">Click <strong>Connect Wallet</strong> — it will work!</span>
+    </div>
+    <div class="qr-box">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://lleea.com/token-launch/" alt="QR Code" />
+      <div class="hint" data-i18n="mobile_qr">Scan with Phantom's QR scanner</div>
+    </div>
+    <div class="wallet-fallback" id="fallbackAddr">
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px" data-i18n="mobile_fallback">Or send SOL directly to (copy address):</div>
+      <div class="addr" id="paymentAddr">8FhmAD5wQG3N9gS1UZHWK5Ry79qR3GrE4szHyUCzEVrV</div>
+      <button class="btn" style="margin-top:8px;font-size:11px;padding:8px" onclick="navigator.clipboard.writeText('8FhmAD5wQG3N9gS1UZHWK5Ry79qR3GrE4szHyUCzEVrV');this.textContent='✅ Copied!'" data-i18n="mobile_copy">Copy Address</button>
+    </div>
+    <div class="mobile-close" onclick="closeMobileOverlay()" data-i18n="mobile_cancel">Cancel</div>
+    <div style="text-align:center;margin-top:8px">
+      <span style="font-size:12px;color:var(--accent);cursor:pointer" onclick="closeMobileOverlay();setTimeout(handleWallet,300)" data-i18n="mobile_retry">🔄 Try Again (after switching to Phantom)</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRANS={
+en:{title:'🚀 Token Launch Bundle',sub:'Fill in your token details, connect your wallet, and pay in one click. We handle the rest.',step1:'1. Fill Details',step2:'2. Confirm & Pay',step3:'3. Done 🎉',token_details:'Token Details',social_links:'Social Links (optional)',payment_title:'Payment',connect_prompt:'Connect your Solana wallet to pay in one click.',wallet_connected:'Wallet connected:',lbl_selected:'Selected Tier',click_tier:'Choose a tier above',pay_btn:'Pay & Submit',already_ordered:'Already placed an order?',check_status:'Check Order Status →',mobile_title:'📱 Use Phantom Browser',mobile_desc:'Step-by-step to connect your wallet on mobile:',mobile_step1:'Open Phantom app on your phone',mobile_step2:'Tap the 🌐 Browser icon (bottom)',mobile_step3:'Go to: lleea.com/token-launch/',mobile_step4:'Click Connect Wallet — it will work!',mobile_qr:'Scan with Phantom QR scanner',mobile_fallback:'Or send SOL directly to (copy address):',mobile_copy:'Copy Address',mobile_cancel:'Cancel',mobile_retry:'🔄 Try Again (after switching to Phantom)',
+lbl_name:'Token Name *',lbl_symbol:'Symbol *',lbl_supply:'Supply *',lbl_decimals:'Decimals',lbl_desc:'Description',lbl_image:'Image URL (optional)',submit:'Submit',
+pay_processing:'Processing payment...',pay_confirm:'Confirm the transaction in your wallet',pay_done:'Payment sent!',pay_fail:'Payment failed',
+cf_title:'📋 Confirm Order',cf_sub:'Double-check the info below, then confirm payment.',cf_back:'✏️ Back to Edit',cf_confirm:'✅ Confirm & Pay',cf_processing:'Processing payment...',
+order_success:'Order placed!',order_id:'Order ID',price:'Price',send_to:'Send to',tx_pending:'Transaction pending...',
+status_title:'Check Order Status',status_placeholder:'Enter your Order ID',status_btn:'Check Status',status_not_found:'Order not found'},
+zh_hk:{title:'🚀 代發Token套餐',sub:'填寫 Token 資料，連結錢包，一鍵付款。我哋搞掂其餘所有嘢。',step1:'1. 填寫資料',step2:'2. 確認付款',step3:'3. 完成 🎉',token_details:'Token 資料',social_links:'社交連結（可選）',payment_title:'付款',connect_prompt:'連結 Solana 錢包一鍵付款。',wallet_connected:'錢包已連結：',lbl_selected:'揀咗嘅套餐',click_tier:'㩒上面揀套餐',pay_btn:'付款並提交',already_ordered:'已經落咗單？',check_status:'查詢訂單狀態 →',mobile_title:'📱 喺錢包瀏覽器打開',mobile_desc:'手機瀏覽器唔可以直接連結錢包。請喺你嘅錢包內置瀏覽器打開呢頁。',mobile_phantom:'用 Phantom 打開',mobile_solflare:'用 Solflare 打開',mobile_backpack:'用 Backpack 打開',mobile_fallback:'或者直接寄 SOL 到：',mobile_cancel:'取消',
+lbl_name:'Token 名稱 *',lbl_symbol:'符號 *',lbl_supply:'發行量 *',lbl_decimals:'小數位',lbl_desc:'描述',lbl_image:'圖片網址（可選）',submit:'提交',
+pay_processing:'處理付款中...',pay_confirm:'請喺錢包確認交易',pay_done:'付款已發送！',pay_fail:'付款失敗',
+cf_title:'📋 確認訂單',cf_sub:'核對以下資料無誤後，再確認付款。',cf_back:'✏️ 返回修改',cf_confirm:'✅ 確認付款',cf_processing:'處理付款中...',
+order_success:'訂單已提交！',order_id:'訂單編號',price:'價格',send_to:'發送至',tx_pending:'交易處理中...',
+status_title:'查詢訂單狀態',status_placeholder:'輸入訂單編號',status_btn:'查詢',status_not_found:'找不到訂單'},
+zh_cn:{title:'🚀 代发Token套餐',sub:'填写 Token 资料，连接钱包，一键付款。我们搞定其余所有。',step1:'1. 填写资料',step2:'2. 确认付款',step3:'3. 完成 🎉',token_details:'Token 资料',social_links:'社交链接（可选）',payment_title:'付款',connect_prompt:'连接 Solana 钱包一键付款。',wallet_connected:'钱包已连接：',lbl_selected:'已选套餐',click_tier:'点击上面选择套餐',pay_btn:'付款并提交',already_ordered:'已经下了单？',check_status:'查询订单状态 →',mobile_title:'📱 在钱包浏览器打开',mobile_desc:'手机浏览器无法直接连接钱包。请在钱包内置浏览器中打开此页面。',mobile_phantom:'用 Phantom 打开',mobile_solflare:'用 Solflare 打开',mobile_backpack:'用 Backpack 打开',mobile_fallback:'或直接发送 SOL 到：',mobile_cancel:'取消',
+lbl_name:'Token 名称 *',lbl_symbol:'符号 *',lbl_supply:'发行量 *',lbl_decimals:'小数位',lbl_desc:'描述',lbl_image:'图片网址（可选）',submit:'提交',
+pay_processing:'处理付款中...',pay_confirm:'请在钱包中确认交易',pay_done:'付款已发送！',pay_fail:'付款失败',
+cf_title:'📋 确认订单',cf_sub:'核对以下资料无误后，再确认付款。',cf_back:'✏️ 返回修改',cf_confirm:'✅ 确认付款',cf_processing:'处理付款中...',
+order_success:'订单已提交！',order_id:'订单编号',price:'价格',send_to:'发送至',tx_pending:'交易处理中...',
+status_title:'查询订单状态',status_placeholder:'输入订单编号',status_btn:'查询',status_not_found:'找不到订单'}
+};
+
+let currentLang='en',selectedTier=null,connectedWallet=null;
+
+function applyLang(lang){
+  currentLang=lang;
+  const t=TRANS[lang]||TRANS.en;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(t[k])el.innerHTML=t[k]});
+  document.getElementById('langSelect').value=lang;
+  try{localStorage.setItem('lleea-lang',lang)}catch(e){}
+}
+function selectLang(l){applyLang(l)}
+function toggleTheme(){
+  const h=document.documentElement;const n=h.getAttribute('data-theme')==='dark'?'light':'dark';
+  h.setAttribute('data-theme',n);document.getElementById('themeToggle').textContent=n==='dark'?'☀️':'🌙';
+  try{localStorage.setItem('lleea-theme',n)}catch(e){}
+}
+try{const s=localStorage.getItem('lleea-lang');if(s&&TRANS[s])applyLang(s)}catch(e){}
+try{const s=localStorage.getItem('lleea-theme');if(s){document.documentElement.setAttribute('data-theme',s);document.getElementById('themeToggle').textContent=s==='dark'?'☀️':'🌙'}}catch(e){}
+
+// Wallet
+async function handleWallet(){
+  if (connectedWallet) {
+    window.LLE.wallet.disconnectWallet();
+    connectedWallet = null;
+    updateWalletUI();
+    updatePayBtn();
+    return;
+  }
+  const r = await window.LLE.wallet.connectWallet();
+  if (r && r.address) {
+    connectedWallet = r.address;
+    updateWalletUI();
+    updatePayBtn();
+  } else if (r && r.error === 'rejected') {
+    return;
+  } else {
+    document.getElementById('mobileOverlay').classList.add('show');
+  }
+}
+function closeMobileOverlay(){
+  document.getElementById('mobileOverlay').classList.remove('show');
+}
+function updateWalletUI(){
+  const btn=document.getElementById('walletBtn');
+  const info=document.getElementById('paidInfo');
+  const status=document.getElementById('walletStatus');
+  if(connectedWallet){
+    btn.innerHTML='✅ '+addrShort(connectedWallet);btn.classList.add('connected');
+    info.style.display='block';document.getElementById('connectedAddr').textContent=connectedWallet;
+    status.style.display='none';
+  }else{
+    const t=TRANS[currentLang]||TRANS.en;
+    btn.textContent='Connect Wallet';btn.classList.remove('connected');
+    info.style.display='none';status.style.display='block';
+  }
+}
+function addrShort(a){return a.slice(0,4)+'...'+a.slice(-4)}
+
+// Tiers
+async function loadTiers(){
+  try{
+    const r=await fetch('/api/bundle/info');const d=await r.json();
+    const c=document.getElementById('tiersContainer');
+    c.innerHTML=['basic','pro','enterprise'].map((k,i)=>{
+      const t=d.services[k];
+      return '<div class="tier-card'+(k==='pro'?' recommended':'')+'" onclick="selectTier(\''+k+'\')">'+
+        (k==='pro'?'<div class="badge-rec">🔥 BEST</div>':'')+
+        '<div class="tier-name">'+t.name+'</div>'+
+        '<div class="tier-price">'+t.price_sol+' SOL <span>~$'+t.price_usd+'</span></div>'+
+        '<ul class="tier-includes">'+t.includes.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+    }).join('')
+  }catch(e){}
+}
+function selectTier(t){
+  document.querySelectorAll('.tier-card').forEach(c=>{
+    c.classList.remove('active','recommended');
+  });
+  event.currentTarget.classList.add('active');
+  selectedTier=t;
+  const n={basic:'Basic (0.5 SOL)',pro:'Pro (1.5 SOL)',enterprise:'Enterprise (5 SOL)'};
+  document.getElementById('selectedTier').textContent=n[t]||t;
+  updatePayBtn();
+}
+function updatePayBtn(){
+  const btn=document.getElementById('payBtn');
+  const ok=selectedTier&&connectedWallet&&validateForm();
+  if(ok){
+    btn.classList.remove('btn-disabled');
+    btn.style.opacity='1';
+    btn.style.cursor='pointer';
+  }else{
+    btn.classList.add('btn-disabled');
+    btn.style.opacity='0.5';
+    btn.style.cursor='not-allowed';
+  }
+}
+function validateForm(){
+  const name=document.getElementById('tokenName').value.trim();
+  const sym=document.getElementById('tokenSymbol').value.trim();
+  const supply=document.getElementById('tokenSupply').value.trim();
+  return name.length>0&&sym.length>0&&supply>0;
+}
+
+// Pay & Submit — Step 1 → Show Confirmation (Step 2)
+document.getElementById('payBtn').addEventListener('click',async()=>{
+  // Re-check wallet
+  let pubKey = null;
+  if (window.solana && window.solana.publicKey) {
+    pubKey = typeof window.solana.publicKey.toString === 'function' ? window.solana.publicKey.toString() : window.solana.publicKey;
+  }
+  const prov = window.LLE.wallet.getProvider();
+  if (!pubKey && (!prov || !prov.publicKey)){
+    alert('Please connect your wallet first.');
+    return;
+  }
+  if(!connectedWallet){
+    connectedWallet = pubKey || prov.publicKey.toString();
+    updateWalletUI();
+    updatePayBtn();
+  }
+  if(!selectedTier){alert('Please select a tier.');return}
+  if(!validateForm()){alert('Please fill Token Name, Symbol, and Supply.');return}
+
+  // Get price for confirmation display
+  const infoR=await fetch('/api/bundle/info');const infoD=await infoR.json();
+  const price=infoD.services[selectedTier].price_sol;
+
+  // Fill confirmation modal
+  const t=TRANS[currentLang]||TRANS.en;
+  const tierNames={basic:'Basic',pro:'Pro',enterprise:'Enterprise'};
+  document.getElementById('confirmTitle').textContent=t.cf_title||'📋 Confirm Order';
+  document.getElementById('confirmSub').textContent=t.cf_sub||'Double-check the info below, then confirm payment.';
+  document.getElementById('cfTier').textContent=tierNames[selectedTier]||selectedTier;
+  document.getElementById('cfPrice').textContent=price+' SOL';
+  const tn=document.getElementById('tokenName').value.trim();
+  const ts=document.getElementById('tokenSymbol').value.trim().toUpperCase();
+  document.getElementById('cfToken').textContent=tn+' ('+ts+')';
+  document.getElementById('cfSupply').textContent=Number(document.getElementById('tokenSupply').value).toLocaleString();
+  document.getElementById('cfDecimals').textContent=document.getElementById('tokenDecimals').value||'9';
+  document.getElementById('cfWallet').textContent=connectedWallet;
+  document.getElementById('cfBack').textContent=t.cf_back||'✏️ Back to Edit';
+  document.getElementById('cfConfirm').innerHTML='<span>'+t.cf_confirm+'</span>';
+  document.getElementById('cfConfirm').onclick=async function(){ await executePayment(price); };
+  document.getElementById('cfConfirm').disabled=false;
+
+  // Show confirmation (Step 2 active)
+  document.getElementById('step1').classList.remove('active');document.getElementById('step1').classList.add('done');
+  document.getElementById('step2').classList.add('active');
+  document.getElementById('confirmOverlay').classList.add('show');
+});
+function closeConfirm(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  document.getElementById('step1').classList.remove('done');document.getElementById('step1').classList.add('active');
+  document.getElementById('step2').classList.remove('active');
+}
+
+// Execute payment — signAndSendTransaction with Phantom
+async function executePayment(price){
+  const t=TRANS[currentLang]||TRANS.en;
+  const b=document.getElementById('cfConfirm');
+  b.disabled=true;
+  b.innerHTML='<span class="loader"></span> Preparing...';
+  document.getElementById('result').classList.remove('show','success','error');
+
+  try{
+    const txResult=await window.LLE.wallet.paySOL(price,'Token Launch: '+selectedTier, function(msg){
+      document.getElementById('result').innerHTML='<span class="loader"></span> '+msg;
+      document.getElementById('result').className='result-box show';
+    });
+    if(!txResult||txResult.error){
+      if(txResult&&txResult.error==='mobile_no_wallet'){
+        document.getElementById('result').innerHTML='❌ Please open this page in Phantom browser to pay.';
+        document.getElementById('result').className='result-box error show';
+      }else if(txResult&&txResult.error==='rejected'){
+        document.getElementById('result').innerHTML='❌ Transaction cancelled in wallet.';
+        document.getElementById('result').className='result-box error show';
+      }
+      b.disabled=false;
+      b.innerHTML='<span>'+t.cf_confirm+'</span>';
+      return;
+    }
+
+    // Close confirm modal
+    document.getElementById('confirmOverlay').classList.remove('show');
+    document.getElementById('step2').classList.remove('active');document.getElementById('step2').classList.add('done');
+
+    // Submit order
+    await submitOrder(price, txResult.signature);
+  }catch(e){
+    document.getElementById('result').innerHTML='❌ Error: '+e.message;
+    document.getElementById('result').className='result-box error show';
+  }
+}
+
+// Submit order (no Phantom needed)
+async function submitOrder(price, txSigOrMethod){
+  const t=TRANS[currentLang]||TRANS.en;
+  try{
+    const orderBody={
+      tier:selectedTier,
+      wallet:connectedWallet,
+      token_name:document.getElementById('tokenName').value.trim(),
+      token_symbol:document.getElementById('tokenSymbol').value.trim().toUpperCase(),
+      token_supply:parseInt(document.getElementById('tokenSupply').value)||0,
+      token_decimals:parseInt(document.getElementById('tokenDecimals').value)||9,
+      token_desc:document.getElementById('tokenDesc').value.trim(),
+      token_image:document.getElementById('tokenImage').value.trim(),
+      social_x:document.getElementById('socialX').value.trim(),
+      social_tg:document.getElementById('socialTg').value.trim(),
+      social_web:document.getElementById('socialWeb').value.trim(),
+      tx_signature:txSigOrMethod,
+      price_sol:price
+    };
+    const orderR=await fetch('/api/bundle/order',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(orderBody)
+    });
+    const orderD=await orderR.json();
+
+    if(orderD.success||orderD.order_id){
+      document.getElementById('confirmOverlay').classList.remove('show');
+      document.getElementById('result').innerHTML=
+        '<strong>✅ '+t.order_success+'</strong><br>'+
+        'Order ID: <strong>'+orderD.order_id+'</strong><br>'+
+        '<span style="font-size:12px;color:var(--text-sub);">We start processing after payment confirmation. Typically 12-24h.</span>';
+      document.getElementById('result').className='result-box success show';
+      document.getElementById('step2').style.display='none';
+      document.getElementById('step3').classList.add('active');
+    }else{
+      throw new Error(orderD.error||'Order failed');
+    }
+  }catch(e){
+    document.getElementById('result').innerHTML='❌ Error: '+e.message;
+    document.getElementById('result').className='result-box error show';
+  }
+}
+
+// Live validation
+['tokenName','tokenSymbol','tokenSupply'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',updatePayBtn);
+});
+
+loadTiers();
+
+// Check if wallet already connected silently (for mobile Phantom auto-connect)
+try {
+  const p = window.LLE.wallet.getProvider();
+  if (p && p.publicKey) {
+    connectedWallet = p.publicKey.toString();
+    updateWalletUI();
+    updatePayBtn();
+  }
+} catch(e) {}
+</script></body></html>
